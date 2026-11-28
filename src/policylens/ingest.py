@@ -51,12 +51,14 @@ def _short_title(text, limit=110):
 
 
 # ---- plain mode -----------------------------------------------------------
-def extract_lines(pdf_path):
+def extract_lines(pdf_path, pages=None):
+    """Plain text lines of a PDF. pages = [first, last] (1-based, inclusive) or None."""
     import pdfplumber  # imported here so tests run without a PDF
 
     lines = []
     with pdfplumber.open(pdf_path) as pdf:
-        for page in pdf.pages:
+        first, last = pages or [None, None]
+        for page in pdf.pages[(first or 1) - 1 : last or len(pdf.pages)]:
             text = page.extract_text() or ""
             lines.extend(l.strip() for l in text.split("\n") if l.strip())
     return lines
@@ -92,6 +94,71 @@ def parse_requirements(lines, standard_id, include_top_level=None):
             current["text"] += " " + line
     for r in reqs:
         r["text"] = re.sub(r"\s+", " ", r["text"]).strip()
+    return reqs
+
+
+# ---- numbered mode (single column, ids like 3.2.2.4) ------------------------
+ITEM_RE = re.compile(r"^(\d{1,2}(?:\.\d{1,2}){1,4})\s+(\S.*)$")
+CHAPTER_RE = re.compile(r"^Chapter (\d+):\s*(.+)$")
+MODAL_RE = re.compile(r"\b(shall|must|should)\b", re.I)
+
+
+def parse_numbered(lines, standard_id, include_top_level=None, min_chars=40):
+    """Parse documents whose controls are numbered like 3.2.2.4.
+
+    Headings are numbered items that have numbered children (e.g. 5.6.3 with
+    5.6.3.1...). Only leaf items are kept as requirements, and the nearest
+    heading above each one is stored as section_id / section_title. Leaves
+    that are only a short title with no obligation wording are dropped.
+    """
+    keep = set(include_top_level or [])
+    items, order, current, chapter = {}, [], None, ""
+    for line in lines:
+        mc = CHAPTER_RE.match(line)
+        if mc:
+            chapter, current = f"Chapter {mc.group(1)}: {mc.group(2)}", None
+            continue
+        m = ITEM_RE.match(line)
+        if m:
+            rid = m.group(1)
+            if rid in items:  # repeated id: keep appending to the first one
+                current = items[rid]
+                current["lines"].append(m.group(2))
+            else:
+                current = {"lines": [m.group(2)], "chapter": chapter}
+                items[rid] = current
+                order.append(rid)
+        elif current is not None:
+            current["lines"].append(line)
+
+    parents = {".".join(rid.split(".")[:k]) for rid in order for k in range(2, len(rid.split(".")))}
+    reqs = []
+    for rid in order:
+        if keep and rid.split(".")[0] not in keep:
+            continue
+        if rid in parents:
+            continue
+        text = _tidy(" ".join(items[rid]["lines"]))
+        if len(text) < min_chars and not MODAL_RE.search(text):
+            continue
+        parts = rid.split(".")
+        sec_id, sec_title = "", ""
+        for k in range(len(parts) - 1, 1, -1):
+            anc = ".".join(parts[:k])
+            if anc in items:
+                sec_id, sec_title = anc, _tidy(items[anc]["lines"][0])
+                break
+        reqs.append(
+            {
+                "standard": standard_id,
+                "req_id": rid,
+                "title": _short_title(text),
+                "text": text,
+                "section_id": sec_id,
+                "section_title": sec_title,
+                "chapter": items[rid]["chapter"],
+            }
+        )
     return reqs
 
 
@@ -207,6 +274,10 @@ def parse_layout_items(items, standard_id, include_top_level=None):
 # ---- entry point ----------------------------------------------------------
 def ingest(standard_id, debug=False):
     std = get_standard(standard_id)
+    if std.get("mode") == "owasp_markdown":
+        from .ingest_owasp import ingest_owasp
+
+        return ingest_owasp(std)
     pdf_path = Path(std["pdf"])
     if not pdf_path.exists():
         raise FileNotFoundError(
@@ -229,8 +300,15 @@ def ingest(standard_id, debug=False):
             )
             print(f"Raw extracted lines written to {raw_path}")
         reqs = parse_layout_items(items, std["id"], keep)
+    elif std.get("mode") == "numbered":
+        raw = extract_lines(pdf_path, std.get("pages"))
+        if debug:
+            raw_path = out.with_suffix(".raw.txt")
+            raw_path.write_text("\n".join(raw), encoding="utf-8")
+            print(f"Raw extracted lines written to {raw_path}")
+        reqs = parse_numbered(clean_lines(raw, noise), std["id"], keep)
     else:
-        raw = extract_lines(pdf_path)
+        raw = extract_lines(pdf_path, std.get("pages"))
         if debug:
             raw_path = out.with_suffix(".raw.txt")
             raw_path.write_text("\n".join(raw), encoding="utf-8")

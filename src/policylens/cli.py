@@ -65,6 +65,26 @@ def cmd_verify(a):
     print(f"Score it with: policylens eval --report {out}")
 
 
+def cmd_map(a):
+    from .mapping import map_standards
+
+    df = map_standards(
+        load_requirements(a.source),
+        load_requirements(a.target),
+        model_name=a.model,
+        top_k=a.top_k,
+        min_score=a.min_score,
+    )
+    out = Path(a.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    df.to_csv(out, index=False)
+    best = df[df["rank"] == 1]
+    print(best[["source_id", "target_id", "score"]].head(15).to_string(index=False))
+    print(f"\n{len(best)} source controls mapped; {int((best['score'] >= 0.6).sum())} with a top score of 0.60 or more.")
+    print(f"Full mapping: {out}")
+    print("These are similarity-based suggestions. A person must confirm each one.")
+
+
 def cmd_init_key(a):
     from .evaluate import init_answer_key
 
@@ -127,6 +147,15 @@ def main(argv=None):
     s.add_argument("--only", help="comma-separated req ids, e.g. 6.5.5,6.4.1")
     s.add_argument("--out", default="data/processed/verified_report.csv")
     s.set_defaults(fn=cmd_verify)
+
+    s = sub.add_parser("map", help="map controls of one standard to the closest controls of another")
+    s.add_argument("--source", required=True, help="standard id, e.g. bb-ict-4")
+    s.add_argument("--target", required=True, help="standard id, e.g. pci-dss-4")
+    s.add_argument("--model", default="all-MiniLM-L6-v2", help="embedding model")
+    s.add_argument("--top-k", type=int, default=3)
+    s.add_argument("--min-score", type=float, default=0.0)
+    s.add_argument("--out", default="data/processed/mapping.csv")
+    s.set_defaults(fn=cmd_map)
 
     s = sub.add_parser("init-key", help="create a blank answer key to label by hand")
     s.add_argument("standard")
