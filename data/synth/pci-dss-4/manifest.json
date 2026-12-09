@@ -1,0 +1,48 @@
+{
+  "standard": "pci-dss-4",
+  "prompt_version": "synth-v2",
+  "generator_llm": "qwen2.5:3b",
+  "seed": 7,
+  "policies": [
+    {
+      "name": "dev01",
+      "split": "dev",
+      "labels": {
+        "gap": 11,
+        "partial": 10,
+        "covered": 9
+      },
+      "dropped": [
+        "10.5.1",
+        "12.10.6",
+        "12.4.1",
+        "12.5.3",
+        "12.8.2",
+        "6.5.2",
+        "6.5.5",
+        "7.2.6",
+        "8.4.3",
+        "9.3.1.1"
+      ]
+    },
+    {
+      "name": "test01",
+      "split": "test",
+      "labels": {
+        "covered": 14,
+        "partial": 11,
+        "gap": 7
+      },
+      "dropped": [
+        "1.3.1",
+        "10.4.2.1",
+        "11.2.1",
+        "12.2.1",
+        "12.7.1",
+        "3.6.1",
+        "8.6.1",
+        "9.2.1"
+      ]
+    }
+  ]
+}
