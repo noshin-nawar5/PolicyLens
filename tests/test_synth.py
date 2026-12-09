@@ -1,0 +1,130 @@
+import json
+import random
+
+import pandas as pd
+
+from policylens.synth import (audit_report, choose_level, generate_policy, generate_text,
+                              pick_elements, split_ids, too_similar, valid_text)
+
+REQS = [
+    {"standard": "s", "req_id": f"{c}.{i}", "title": f"Requirement {c}.{i}",
+     "text": f"Systems must apply control number {i} in area {c} and keep records of it.",
+     "section_id": f"{c}", "section_title": f"Area {c}"}
+    for c in range(1, 6) for i in range(1, 9)
+]
+
+
+def fake_json(system, user):
+    return json.dumps({"elements": ["state the owner", "state the frequency", "keep a record"]})
+
+
+def fake_text(system, user):
+    if "short section title" in system.lower():
+        return "Operational Controls"
+    if "exactly ONE sentence" in system:
+        return "The Company takes this subject seriously and will handle it sensibly."
+    return ("The Company assigns a named owner for this activity and reviews the work each "
+            "quarter, recording the outcome so that it can be shown to a reviewer later.")
+
+
+def test_split_is_disjoint_and_stratified():
+    sp = split_ids(REQS, dev_frac=0.7, seed=1)
+    assert not set(sp["dev"]) & set(sp["test"])
+    assert len(sp["dev"]) + len(sp["test"]) == len(REQS)
+    assert {i.split(".")[0] for i in sp["test"]} == {"1", "2", "3", "4", "5"}
+
+
+def test_levels_and_elements_follow_the_rules():
+    rng = random.Random(0)
+    assert choose_level(1, rng) in ("covered", "gap")  # partial impossible with 1 element
+    els = ["a", "b", "c"]
+    assert pick_elements(els, "covered", rng) == els
+    assert pick_elements(els, "gap", rng) == []
+    for _ in range(50):
+        part = pick_elements(els, "partial", rng)
+        assert 1 <= len(part) < len(els)
+
+
+def test_validators_reject_leaks_copies_and_bad_shapes():
+    req = "The entity shall review all audit logs at least once daily and keep them for a year."
+    good = "The Company checks its audit trails every day and retains them for twelve months."
+    assert valid_text(good, req, "snippet")
+    assert not valid_text("Under PCI DSS the Company reviews logs daily as a rule here.", req, "snippet")
+    assert not valid_text("See requirement 10.4.1 for how the Company handles log review.", req, "snippet")
+    assert not valid_text(req, req, "snippet") and too_similar(req, req)
+    assert not valid_text("Too short.", req, "snippet")
+    assert not valid_text("The Company cares a lot. It also cares about much more than this.", req, "vague")
+
+
+def test_generate_text_retries_then_gives_up():
+    calls = []
+
+    def flaky(system, user):
+        calls.append(1)
+        return "Per OWASP guidance the Company does something specific and rather detailed here."
+
+    assert generate_text(flaky, "s", "u", "req", "snippet", retries=3) is None
+    assert len(calls) == 3
+
+
+def test_generate_policy_labels_match_construction():
+    res = generate_policy(REQS, "dev01", "Orchid Wallet", fake_json, fake_text, {}, 20,
+                          random.Random(3), progress=None)
+    df = pd.DataFrame(res["labels"])
+    assert len(df) == 20 and not res["dropped"]
+    assert set(df["label"]) <= {"covered", "partial", "gap"}
+    cov = df[df["label"] == "covered"]
+    par = df[df["label"] == "partial"]
+    gap = df[df["label"] == "gap"]
+    assert (cov["n_included"] == cov["n_elements"]).all()
+    assert ((par["n_included"] >= 1) & (par["n_included"] < par["n_elements"])).all()
+    assert (gap["n_included"] == 0).all()
+    assert set(gap["kind"]) <= {"gap_vague", "gap_omitted"}
+    md = res["markdown"]
+    assert md.startswith("# Orchid Wallet Information Security Policy")
+    assert "## 1. Purpose and Scope" in md and "Operational Controls" in md
+    # every gap_omitted requirement has no paragraph, every covered one has text
+    for rid in gap[gap["kind"] == "gap_omitted"]["req_id"]:
+        assert res["details"][rid]["snippet"] is None
+    for rid in cov["req_id"]:
+        assert res["details"][rid]["snippet"] in md
+
+
+def test_unwritable_rows_are_dropped_not_mislabelled():
+    def always_bad(system, user):
+        return "Per PCI DSS the Company does something specific and rather detailed here."
+
+    res = generate_policy(REQS, "dev01", "Orchid Wallet", fake_json, always_bad, {}, 10,
+                          random.Random(5), progress=None)
+    kept = {r["req_id"] for r in res["labels"]}
+    assert all(r["label"] == "gap" for r in res["labels"])  # only gaps can be kept
+    assert res["dropped"] and not kept & set(res["dropped"])
+
+
+def test_audit_report(tmp_path):
+    p = tmp_path / "audit.csv"
+    pd.DataFrame({"kind": ["covered", "partial", "gap_vague", "covered"],
+                  "label_ok": ["yes", "no", "yes", ""]}).to_csv(p, index=False)
+    out = audit_report(p)
+    assert "Checked 3 of 4" in out and "2 correct" in out and "partial=1" in out
+
+
+def test_inflected_copy_and_pci_jargon_are_rejected():
+    req = "A policy is: Established. Published. Maintained. Disseminated to all relevant personnel, as well as to relevant vendors."
+    copy = "The Company establishes, publishes, maintains, disseminates to relevant personnel, disseminates to relevant vendors the policy."
+    assert too_similar(copy, req)
+    assert not valid_text("The Company hires an independent tester that holds no QSA or ASV status and reports findings.", "x", "snippet")
+    assert not valid_text("Each TPSP acknowledges in writing that it is responsible for the data it holds here.", "x", "snippet")
+
+
+def test_interactive_audit_saves_answers(tmp_path):
+    from policylens.synth import interactive_audit
+    p = tmp_path / "a.csv"
+    pd.DataFrame({"policy": ["dev01"] * 3, "req_id": ["1", "2", "3"], "label": ["covered"] * 3,
+                  "kind": ["covered", "partial", "gap_vague"], "requirement": ["r"] * 3,
+                  "elements_stated": ["e"] * 3, "policy_text": ["t"] * 3, "label_ok": [""] * 3}).to_csv(p, index=False)
+    answers = iter(["x", "y", "n", "q"])  # invalid key, yes, no, then quit
+    out = interactive_audit(p, input_fn=lambda _: next(answers), print_fn=lambda *_: None)
+    saved = pd.read_csv(p, dtype=str).fillna("")
+    assert list(saved["label_ok"]) == ["yes", "no", ""]
+    assert "Checked 2 of 3" in out and "1 correct" in out
