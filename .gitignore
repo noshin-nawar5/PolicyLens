@@ -14,3 +14,7 @@ data/standards/*
 !data/standards/.gitkeep
 data/processed/*
 !data/processed/.gitkeep
+
+data/synth/**/audit_sample.csv
+data/synth/**/elements_cache.json
+data/synth/**/*_detail.json

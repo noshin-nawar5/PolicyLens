@@ -85,6 +85,44 @@ def cmd_map(a):
     print("These are similarity-based suggestions. A person must confirm each one.")
 
 
+def cmd_synth(a):
+    from .synth import ollama_text_caller, run_synth
+    from .verify import ollama_caller
+
+    out = a.out or f"data/synth/{a.standard}"
+    try:
+        manifest = run_synth(
+            a.standard,
+            out,
+            ollama_caller(a.llm),
+            ollama_text_caller(a.llm),
+            dev_policies=a.dev_policies,
+            test_policies=a.test_policies,
+            reqs_per_policy=a.reqs_per_policy,
+            seed=a.seed,
+            llm_name=a.llm,
+            overwrite=a.overwrite,
+        )
+    except FileNotFoundError:
+        raise  # e.g. standard not ingested yet: the message already says what to do
+    except Exception as exc:
+        raise SystemExit(
+            f"Generation failed ({type(exc).__name__}: {exc}).\n"
+            f"Is Ollama running and the model pulled? Try: ollama pull {a.llm}"
+        )
+    print(f"\nDone. Files are in {out}")
+    for p in manifest["policies"]:
+        print(f"  {p['name']} ({p['split']}): {p['labels']}  dropped={len(p['dropped'])}")
+    print(f"Next: open {out}/audit_sample.csv, fill the label_ok column, then run:")
+    print(f"  policylens synth-audit --file {out}/audit_sample.csv")
+
+
+def cmd_synth_audit(a):
+    from .synth import audit_report
+
+    print(audit_report(a.file))
+
+
 def cmd_init_key(a):
     from .evaluate import init_answer_key
 
@@ -156,6 +194,21 @@ def main(argv=None):
     s.add_argument("--min-score", type=float, default=0.0)
     s.add_argument("--out", default="data/processed/mapping.csv")
     s.set_defaults(fn=cmd_map)
+
+    s = sub.add_parser("synth", help="generate synthetic policies with known labels (needs Ollama)")
+    s.add_argument("--standard", required=True, help="standard id, e.g. bb-ict-4")
+    s.add_argument("--llm", default="llama3.2", help="generator model (use a different one than you evaluate)")
+    s.add_argument("--dev-policies", type=int, default=3)
+    s.add_argument("--test-policies", type=int, default=2)
+    s.add_argument("--reqs-per-policy", type=int, default=40)
+    s.add_argument("--seed", type=int, default=7)
+    s.add_argument("--out", help="output folder (default data/synth/<standard>)")
+    s.add_argument("--overwrite", action="store_true", help="regenerate policies that already exist")
+    s.set_defaults(fn=cmd_synth)
+
+    s = sub.add_parser("synth-audit", help="summarise your hand check of generated labels")
+    s.add_argument("--file", required=True, help="path to audit_sample.csv with label_ok filled in")
+    s.set_defaults(fn=cmd_synth_audit)
 
     s = sub.add_parser("init-key", help="create a blank answer key to label by hand")
     s.add_argument("standard")
