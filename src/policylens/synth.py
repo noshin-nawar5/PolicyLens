@@ -31,7 +31,7 @@ import pandas as pd
 from .config import load_requirements
 from .verify import parse_llm_json
 
-PROMPT_VERSION = "synth-v2"
+PROMPT_VERSION = "synth-v3"
 COMPANIES = ["Zenith Pay", "Orchid Wallet", "Kestrel Payments", "Meghna Fintech",
              "Lotus Remit", "Padma Finance", "Sundial Money", "Harbor Mobile"]
 
@@ -98,7 +98,7 @@ def _content(text):
     return {w for w in _words(text) if w not in STOP}
 
 
-def too_similar(snippet, requirement_text, threshold=0.35, word_threshold=0.6):
+def too_similar(snippet, requirement_text, threshold=0.35, word_threshold=0.6, min_words=6):
     """True if the snippet is a near-copy of the requirement.
 
     Two signals: (1) share of the snippet's 4-word sequences found in the
@@ -110,15 +110,25 @@ def too_similar(snippet, requirement_text, threshold=0.35, word_threshold=0.6):
     if a and len(a & b) / len(a) > threshold:
         return True
     words = _content(snippet)
-    return len(words) >= 6 and len(words & _content(requirement_text)) / len(words) > word_threshold
+    return len(words) >= min_words and len(words & _content(requirement_text)) / len(words) > word_threshold
 
 
 def _sentences(text):
     return len(re.findall(r"[.!?](?:\s|$)", text.strip()))
 
 
-def valid_text(text, requirement_text, kind):
-    """kind: 'snippet' (covered/partial paragraph), 'vague' (one sentence), 'heading'."""
+def coverage(element, text):
+    """Share of an element's content words (stems) that appear in the text."""
+    words = _content(element)
+    return len(words & _content(text)) / len(words) if words else 1.0
+
+
+def valid_text(text, requirement_text, kind, included=None, omitted=None):
+    """kind: 'snippet' (covered/partial paragraph), 'vague' (one sentence), 'heading'.
+
+    For snippets, `included` elements must each be visible in the text, and
+    `omitted` elements must not be (so a 'partial' really leaves something out).
+    """
     if not text or LEAK_RE.search(text):
         return False
     n = len(text)
@@ -127,8 +137,20 @@ def valid_text(text, requirement_text, kind):
     if too_similar(text, requirement_text):
         return False
     if kind == "vague":
+        # stricter: a vague line must not restate the requirement, even a short one
+        if too_similar(text, requirement_text, 0.2, 0.4, min_words=4):
+            return False
         return 45 <= n <= 240 and _sentences(text) <= 1
-    return 60 <= n <= 1000
+    if not 60 <= n <= 1000:
+        return False
+    for e in included or []:
+        n_words = len(_content(e))
+        need = 0.8 if n_words >= 4 else (0.6 if n_words == 3 else 0.5)
+        if coverage(e, text) < need:
+            return False
+    if any(coverage(e, text) >= 0.6 for e in (omitted or [])):
+        return False
+    return True
 
 
 def _clean(text):
@@ -137,10 +159,11 @@ def _clean(text):
     return re.sub(r"[ \t]+", " ", text).strip()
 
 
-def generate_text(call, system, user, requirement_text, kind, retries=3):
+def generate_text(call, system, user, requirement_text, kind, retries=3,
+                  included=None, omitted=None):
     for _ in range(retries):
         text = _clean(call(system, user))
-        if valid_text(text, requirement_text, kind):
+        if valid_text(text, requirement_text, kind, included, omitted):
             return text
     return None
 
@@ -228,7 +251,8 @@ def generate_policy(reqs, name, company, call_json, call_text, cache, n_reqs, rn
             topic = req.get("section_title") or req["title"]
             snippet = generate_text(call_text, SNIPPET_SYSTEM,
                                     f"Topic: {topic}\nControls to state:\n{controls}",
-                                    req["text"], "snippet")
+                                    req["text"], "snippet", included=included,
+                                    omitted=[e for e in elements if e not in included])
             if snippet is None:
                 dropped.append(req["req_id"])  # never keep a row we could not write
                 continue

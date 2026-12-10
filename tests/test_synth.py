@@ -23,8 +23,10 @@ def fake_text(system, user):
         return "Operational Controls"
     if "exactly ONE sentence" in system:
         return "The Company takes this subject seriously and will handle it sensibly."
-    return ("The Company assigns a named owner for this activity and reviews the work each "
-            "quarter, recording the outcome so that it can be shown to a reviewer later.")
+    # write exactly the controls it was asked to state (like a faithful LLM would)
+    controls = [ln[2:] for ln in user.splitlines() if ln.startswith("- ")]
+    return ("The Company will " + "; and will ".join(controls) + ". This is part of how the "
+            "business runs day to day across every team.")
 
 
 def test_split_is_disjoint_and_stratified():
@@ -128,3 +130,31 @@ def test_interactive_audit_saves_answers(tmp_path):
     saved = pd.read_csv(p, dtype=str).fillna("")
     assert list(saved["label_ok"]) == ["yes", "no", ""]
     assert "Checked 2 of 3" in out and "1 correct" in out
+
+
+# ---- v3: element-aware checks (added after the first audit found ~20% noise) ----
+def test_included_elements_must_appear_in_text():
+    req = "Pre-production environments are separated from production environments."
+    elements = ["Pre-production environments are separated from production"]
+    off_topic = "Access controls are enforced so that changes to system components are managed securely and approved."
+    assert not valid_text(off_topic, req, "snippet", included=elements)
+    assert valid_text("The Company keeps pre-production systems separated from production systems at all times.",
+                      "Segregation exists", "snippet", included=elements)
+
+
+def test_partial_must_leave_the_omitted_element_out():
+    req = "Passwords are set unique and forced to change after first use."
+    inc = ["Passwords are unique for each user"]
+    omit = ["Passwords are changed immediately after first use"]
+    leaks = "Each user has a unique password that is changed immediately after first use by the user."
+    clean = "Each user is given a unique password by the Company when the account is created today."
+    assert not valid_text(leaks, req, "snippet", included=inc, omitted=omit)
+    assert valid_text(clean, "x", "snippet", included=inc, omitted=omit)
+
+
+def test_vague_line_must_not_restate_a_short_requirement():
+    req = 'The access control system(s) is set to "deny all" by default.'
+    restated = 'The access control system(s) shall be set to "deny all" by default, ensuring strong security for the Company.'
+    vague = "The Company values careful and thoughtful protection of the information it looks after."
+    assert not valid_text(restated, req, "vague")
+    assert valid_text(vague, req, "vague")
