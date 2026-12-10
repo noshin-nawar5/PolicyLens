@@ -1,101 +1,63 @@
-# Orchid Wallet Information Security Policy
+# Kestrel Payments Information Security Policy
 
-*Synthetic policy generated for testing PolicyLens. Orchid Wallet does not exist.*
+*Synthetic policy generated for testing PolicyLens. Kestrel Payments does not exist.*
 
 ## 1. Purpose and Scope
 
 This document describes how the Company protects its systems and data. It applies to employees, contractors and vendors who work with Company systems.
 
-## 2. Authorized Wireless Traffic Only
+## 2. Network Security Policies
 
-Only authorized wireless traffic with a legitimate business purpose is permitted into the cardholder data environment.
+Network access to and from the cardholder data environment is restricted to only necessary traffic, and all other traffic is specifically denied.
 
-## 3. Security Logging and Monitoring
+Only wireless traffic with an authorized business purpose is permitted into the cardholder data environment. Access is restricted to devices that have been vetted and approved for network connectivity. Wireless connections are monitored to ensure they align with the established business needs.
 
-Responsibilities for logging and monitoring all access to system components and cardholder data are clearly defined and understood by all personnel. Personnel are trained to ensure proper logging and monitoring practices are followed. Logs are reviewed regularly to identify any potential security issues.
+## 3. Access Control Roles
 
-## 4. Audit Logs Security
+Roles for logging and monitoring system access are documented and responsibilities are assigned to personnel. These roles and responsibilities are understood by all personnel.
 
-Audit logs are configured to capture all instances of unauthorized access attempts, ensuring a comprehensive record of security incidents.
+## 4. Audit Logs Policy
+
+Audit logs are captured for all user access attempts, including data modifications. They cover all types of access, ensuring no activity is overlooked. Audit logs are retained for the required period and are encrypted for security. Regular reviews ensure the logs are accurate and useful for forensic analysis.
 
 ## 5. Log Review Policy
 
-The Company reviews logs of all other system components periodically to identify anomalies or suspicious activity. Additionally, logs from all non-specific components are also reviewed periodically for any such issues.
+The Company periodically reviews logs from all other system components to identify any anomalies or suspicious activity. Additionally, logs of all non-specific components are also reviewed periodically for any such occurrences.
 
 ## 6. Wireless Access Control
 
-The Company maintains an inventory of authorized wireless access points and documents a business justification for each entry. Regularly, this inventory is updated to reflect any changes in wireless infrastructure. Unauthorized wireless access points are promptly addressed to ensure compliance and security.
+The Company maintains an up-to-date inventory of all authorized wireless access points and documents a business justification for each access point. Regularly, this inventory is reviewed to ensure accuracy and relevance. Unauthorized wireless access points are proactively addressed to maintain network security.
 
-## 7. Documented Security Practices
+## 7. Security Leadership Accountability
 
-The Company documents all systems that are unable to accept credentials for authenticated scanning. Employees are responsible for identifying and documenting these systems. The Company uses sufficient privileges for systems that accept credentials for scanning, ensuring that only authorized personnel have access to these systems. Regular audits are conducted to verify the effectiveness of these controls.
+The Company assigns responsibility for information security to a designated individual or team, and formally assigns this role to a Chief Information Security Officer (CISO) or another executive with information security expertise. Executive management is involved in ensuring the effective implementation and oversight of these security measures.
 
-## 8. Network Security Monitoring
+## 8. Technology Acceptance Policy
 
-The Company monitors all network traffic at critical points for any anomalies. Intrusion-detection engines are kept up to date to ensure they are effective in detecting potential intrusions. Prevention baselines are also maintained to ensure they are current and effective in preventing unauthorized access.
+The Company defines acceptable uses of end-user technologies and maintains a list of products approved for employee use, including hardware and software. Employees are responsible for adhering to these guidelines and using approved products only. The list of approved products is reviewed and updated as necessary by the IT department.
 
-## 9. Annual Risk Assessment Review
+## 9. Key Management Policies
 
-The Company identifies all assets at risk and evaluates potential threats annually. Risk analyses are reviewed and updated annually to ensure they remain relevant and effective.
+Secure storage of cryptographic keys ensures that all keys are safeguarded from unauthorized access. Implementation of key management policies outlines the procedures for managing keys throughout their lifecycle. Secure procedures for key implementation guarantee that keys are securely created and distributed. Protection of stored account data is ensured by encrypting sensitive information with cryptographic keys. Compliance with key management policies mandates adherence to established guidelines for key usage. Secure key destruction procedures are in place to securely erase keys after their use.
 
-## 10. Security Awareness Program
+## 10. Software Asset Management
 
-The Company implements a formal security awareness program to ensure all personnel are made aware of the information security policy and procedures. Personnel are assigned specific roles to protect cardholder data as part of this ongoing activity. Regular training sessions are conducted to keep all personnel informed about security measures.
+The Company maintains an inventory of bespoke software, custom software, and third-party software components to ensure all software assets are accounted for. Regularly, the IT department facilitates vulnerability management to identify and address security vulnerabilities proactively. Concurrently, the IT team conducts patch management to apply necessary updates and patches to mitigate identified vulnerabilities.
 
-## 11. Key Management Security
+## 11. Password Management Guidance
 
-The Company securely stores all cryptographic keys in encrypted databases with restricted access. Key management policies are implemented to cover all aspects, including generation, distribution, rotation, and destruction of keys. Secure procedures are established to manage keys, ensuring they are handled appropriately and securely. Stored account data is protected by applying strong cryptographic measures to all data at rest.
+The Company provides guidance to users to change their passwords or passphrases periodically. Users are advised to follow the guidance on when and under what circumstances they should change their passwords or passphrases. Administrators are responsible for managing this guidance and ensuring its implementation.
 
-Key management processes for stored account data utilize split knowledge, where multiple individuals must collaborate to access and manage cryptographic keys.
+The Company ensures that all strong authentication tokens, such as passwords and biometric data, are set to unique values for the first use and upon any reset.
 
-## 12. Cryptography Roles & Responsibilities
+## 12. Badge Management Policy
 
-The Company documents the roles responsible for implementing strong cryptography for cardholder data during transmission over open networks. Responsibilities are assigned to these roles, ensuring that all personnel are aware of their specific duties related to cryptography security measures. Personnel understand their roles and responsibilities to maintain the integrity and confidentiality of cardholder data.
+The Company ensures that all personnel and visitors surrender their badges before departure. Badges are deactivated either upon visitor departure or expiration. Identification verification is conducted during the entry of visitors.
 
-## 13. Software Asset Management
+## 13. Data Sensitivity Classification
 
-The Company maintains an inventory of bespoke software, custom software, and third-party software components to ensure all software assets are accounted for and managed effectively. Regularly, vulnerability management and patch management processes are facilitated to identify and address any security vulnerabilities promptly.
+The Company classifies all media by data sensitivity to ensure proper handling and protection of cardholder data. All cardholder data is consistently classified according to its sensitivity level.
 
-## 14. Secure Account Management
+## 14. Security Inspections
 
-The Company ensures that all application and system accounts are assigned and managed securely and in accordance with established best practices.
-
-## 15. Access Control Policies
-
-The Company assigns permissions based on job classification and function, ensuring that employees have access only to the components and data necessary for their roles. Permissions are enforced for individuals and applications, and systems have their own specific permissions enforced. Job classification and function determine the appropriate permissions for all system components and data.
-
-The access control systems are set to "deny all" by default, ensuring a proactive approach to security.
-
-## 16. Role Definitions and Communication
-
-Roles for user identification and authentication processes are documented and assigned responsibilities to personnel. These roles and responsibilities are understood and communicated to all relevant personnel.
-
-## 17. Password Policy
-
-The Company establishes a policy requiring users and administrators to change their passwords or passphrases periodically, with a recommendation to do so every 90 days, and to change them immediately upon suspected or actual unauthorized access.
-
-The Company ensures that each user has a unique password that is changed immediately after initial use. Administrators are responsible for managing the password policies and ensuring compliance with these requirements.
-
-The Company mandates that all users and administrators change their passwords or passphrases every 90 days. Regular security assessments are conducted to dynamically evaluate the state of all accounts. Real-time access permissions are automatically updated and verified in response to changes in user or administrative roles.
-
-## 18. Network Security Controls
-
-Ensure that physical security measures are in place to prevent unauthorized access to monitoring devices within the facilities housing cardholder data systems. Regularly inspect and secure these devices to ensure they are not tampered with or disabled.
-
-The Company restricts publicly accessible network jacks to authorized personnel only. Physical controls are implemented to monitor and secure access points within facilities. Logical controls ensure that only authorized individuals can access systems and data through logical means. Access within the facility is restricted to authorized personnel only.
-
-## 19. Access Control Policies
-
-Physical access for personnel and visitors is authorized and managed through visitor authorization before entry, continuous escort during their stay, clear identification provided with valid credentials, and identification that expires. Personnel and visitors are visibly distinguished to ensure proper access controls are in place.
-
-Upon completion of their visit, visitors must surrender their badges before leaving the premises. Badges are deactivated upon expiration or if they are no longer needed. Personnel are responsible for ensuring their badges are deactivated after their shift ends.
-
-## 20. Media Security Review
-
-The Company shall review the security of offline media backup locations that store cardholder data at least once annually. This review ensures the physical security and integrity of the media to prevent unauthorized access or data breaches.
-
-The Company classifies all media by data sensitivity to ensure that cardholder data is appropriately handled and protected. Access to classified media is restricted based on the sensitivity level and user roles. Cardholder data is specifically identified and managed according to its sensitivity level.
-
-## 21. POI Device Security Inspection
-
-The Point-of-Interaction (POI) devices are monitored for any unauthorized substitution, and periodic inspections are conducted to ensure their integrity.
+Periodic inspections of POI device surfaces are conducted to ensure they have not been tampered with or substituted without authorization. Tampering and unauthorized substitution are detected through monitoring and alerts. These inspections are carried out on a regular basis to maintain security.

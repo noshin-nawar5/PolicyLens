@@ -6,78 +6,44 @@
 
 This document describes how the Company protects its systems and data. It applies to employees, contractors and vendors who work with Company systems.
 
-## 2. Data Flow Monitoring
+## 2. Security Policy for Providers
 
-The Company monitors and logs all account data flows across systems and networks, ensuring visibility into data movement. These logs are reviewed and updated as needed upon any changes to the environment.
+The Company requires all service providers to adhere to a robust information security policy that includes appropriate safeguards to protect the Company's and its customers' data.
 
-## 3. Secure Audit Log Access
+## 3. Inventory Management Policy
 
-Audit logs are accessible only to authorized personnel. System administrators are the only users who can write to the audit log files. No user can delete, edit, print, export, or in any way modify the audit logs.
+The Company shall maintain and update an inventory of all system components, including a detailed description of each component's function and use. This inventory shall be ensured to be current and accurate.
 
-## 4. Vulnerability Management Plan
+## 4. Encryption and Compliance
 
-The Company identifies external and internal vulnerabilities as high-risk or critical and resolves them accordingly. Regular scans are conducted by qualified personnel for these high-risk and critical vulnerabilities. Ensuring organizational independence of the tester is maintained to guarantee thorough and unbiased testing.
+The Company uses strong cryptography to protect PAN during transmission. Secure PAN is ensured through the use of end-user messaging technologies and by implementing strong encryption protocols. PAN is always encrypted, and the Company implements secure messaging channels for PAN to maintain its confidentiality. Compliance with strong encryption standards is also maintained to safeguard PAN.
 
-## 5. Network Security Monitoring
+## 5. Role Documentation and Communication
 
-The Network Operations team monitors for covert communication channels used by malware to establish hidden connections. They regularly review network traffic logs and implement additional security tools to detect and block such activities. Employees are trained to recognize suspicious network activity and report any anomalies to the Security Incident Response Team.
+Roles within the Company are clearly documented and responsibilities are assigned to personnel. These roles and responsibilities are understood and communicated to ensure effective management of secure systems and software development processes.
 
-## 6. Security Policy Establishment
+## 6. Secure Change Management
 
-The Company establishes, publishes, and maintains its comprehensive information security policy. This policy is disseminated to relevant personnel, vendors, and business partners to ensure all parties are aware of and adhere to the security measures outlined.
+Changes to all system components at the Company are managed securely through the implementation of separate roles and functions for production and pre-production environments. Accountability for changes is ensured, and only approved changes are deployed. These changes are reviewed and approved before deployment.
 
-## 7. Service Security Management
+## 7. Access Control Policy
 
-The Company ensures only necessary services, protocols, daemons, and functions are enabled on system components. Unnecessary services and protocols are disabled to maintain security.
+Only the designated administrator(s) can directly access or query repositories containing CHD. Access is strictly controlled and monitored to ensure appropriate authorization.
 
-Insecure services, protocols, or daemons are identified by the Information Security Team. Business justification for their presence is documented, ensuring their continued use aligns with organizational needs. Additional security features are then documented and implemented to mitigate risks associated with their use. This process helps in reducing the risk of exploitation through insecure services, protocols, or daemons.
+## 8. Session Security Policies
 
-## 8. Data Encryption and Monitoring
+User sessions idle for more than 15 minutes automatically require re-authentication. Administrators regularly review and update user accounts to ensure they are active and secure.
 
-Sensitive Authentication Data (SAD) is encrypted after authorization and rendered unrecoverable upon completion of the authorization process. No unauthorized storage of SAD occurs, and the encryption method used is secure and compliant. Authorization processes are monitored to ensure proper handling of SAD.
+## 9. Password Policies & Security Measures
 
-## 9. Security for Cardholder Data
+The Company requires users and administrators to change their passwords or passphrases every 90 days. Additionally, the Company conducts regular analyses of its security posture and dynamically adjusts access permissions in real-time to maintain optimal security.
 
-Security policies for protecting cardholder data with strong cryptography during transmission over open, public networks are documented.
+The Company verifies user identity before allowing modifications to authentication factors, ensuring secure access. Authentication factors are verified at the point of use to maintain security.
 
-## 10. Data Encryption Policy
+## 10. Secure User Accounts
 
-The Company uses strong encryption methods for all data containing Personal Account Number (PAN) during transmission to ensure its security. PAN is not transmitted using insecure technologies such as unencrypted email or public Wi-Fi networks.
+The Company ensures all user accounts are protected with Multi-Factor Authentication to enhance security measures.
 
-## 11. Security Responsibilities Defined
+## 11. Media Storage Policy
 
-The Company assigns responsibilities for defining and understanding processes and mechanisms for secure systems and software development to designated personnel. These responsibilities are clearly understood and communicated to all relevant employees.
-
-## 12. Environment Segregation Policy
-
-The Company ensures that all pre-production environments are securely isolated from production environments to maintain data integrity and security.
-
-The Company ensures that distinct roles and functions are maintained between production and pre-production environments to promote accountability and security.
-
-## 13. Security Lifecycle Management
-
-User identification and related accounts for the Company are strictly managed throughout their lifecycle. Unique authentication factors are used for each customer premises to ensure security. Remote access to customer premises by service providers is strictly controlled and monitored. Unauthorized access to customer systems is prevented through stringent access controls.
-
-Upon detection of a user session idle time exceeding 15 minutes, the system automatically requires re-authentication to maintain security.
-
-## 14. Security Posture Updates
-
-The Company conducts periodic security posture analyses and dynamically adjusts user and administrator access in real-time to ensure optimal security.
-
-Before making any changes to authentication factors, authorized personnel must obtain approval from a supervisor and document the change process.
-
-## 15. Enhanced Authentication Security
-
-The Company implements measures to prevent replay attacks in the MFA system. Regular audits are conducted to ensure no bypass occurs for administrative users without a documented and authorized exception. At least two different types of authentication factors are used to enhance security.
-
-## 16. Data Backup Security
-
-Physical security measures are in place to ensure that media containing cardholder data is stored in secure locations, preventing unauthorized access and theft.
-
-The Company securely stores backups of media containing cardholder data in secure facilities. Containment measures are implemented to ensure these backups are not accessed or disclosed without proper authorization. Physical security measures are in place to protect these backups from unauthorized personnel. Access controls are enforced to restrict who can view or modify the backups. Data destruction procedures are followed to ensure that backups are securely disposed of when no longer needed. Audit trails are maintained to track the handling of backups and ensure compliance with security policies.
-
-The management of the Company ensures that all media containing cardholder data, whether within or outside the facility, is handled with strict oversight and security measures.
-
-## 17. POI Device Security Policy
-
-The Company maintains a list of all POI devices. Periodically, these devices are inspected for any signs of tampering or unauthorized substitution. Personnel are trained to recognize and report any suspicious behavior related to POI devices. Measures are taken to ensure that POI devices are not tampered with. Efforts are also made to prevent unauthorized substitution of POI devices. Any detected instances of tampering or substitution are reported immediately.
+The Company ensures that all media containing cardholder data is approved by management for storage. Approval for media moving outside the facility or distribution to individuals must also be obtained by management.
