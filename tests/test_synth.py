@@ -158,3 +158,44 @@ def test_vague_line_must_not_restate_a_short_requirement():
     vague = "The Company values careful and thoughtful protection of the information it looks after."
     assert not valid_text(restated, req, "vague")
     assert valid_text(vague, req, "vague")
+
+
+# ---- v4: partial only for real lists ------------------------------------------
+from policylens.synth import bullet_elements
+
+
+def test_bullet_elements_only_for_real_lists():
+    listy = "Access is controlled as follows: - Visitors are authorized before entering. - Visitors are escorted at all times."
+    assert bullet_elements(listy) == ["Visitors are authorized before entering.", "Visitors are escorted at all times."]
+    assert bullet_elements("Change passwords every 90 days, OR - Analyse the posture of accounts dynamically.") == []
+    assert bullet_elements("Roles and responsibilities are documented, assigned, and understood.") == []
+
+
+def test_partial_never_appears_for_requirements_without_a_list():
+    res = generate_policy(REQS, "dev01", "Orchid Wallet", fake_json, fake_text, {}, 30,
+                          random.Random(11), progress=None)
+    assert all(r["label"] != "partial" for r in res["labels"])
+
+
+def test_partial_uses_the_bullets_as_elements():
+    reqs = [{"standard": "s", "req_id": f"9.{i}", "title": f"List {i}",
+             "text": "Controls apply as follows: - The owner reviews the register each quarter. "
+                     "- The register records every change made by staff. - Results go to the board.",
+             "section_id": "9", "section_title": "Lists"} for i in range(1, 25)]
+
+    def echo(system, user):
+        if "short section title" in system.lower():
+            return "Register Controls"
+        if "exactly ONE sentence" in system:
+            return "The Company values careful and thoughtful protection of what it looks after."
+        controls = [ln[2:] for ln in user.splitlines() if ln.startswith("- ")]
+        body = " ".join(controls).replace("The owner", "A named manager").replace("staff", "personnel")
+        return "The Company confirms that " + body[0].lower() + body[1:] + " This is part of daily practice here."
+
+    res = generate_policy(reqs, "dev01", "Orchid Wallet", fake_json, echo, {}, 24,
+                          random.Random(2), progress=None)
+    par = [r for r in res["labels"] if r["label"] == "partial"]
+    for r in res["labels"]:
+        assert r["n_elements"] == 3
+    for r in par:
+        assert 1 <= r["n_included"] < 3

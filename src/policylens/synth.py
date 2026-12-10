@@ -31,7 +31,7 @@ import pandas as pd
 from .config import load_requirements
 from .verify import parse_llm_json
 
-PROMPT_VERSION = "synth-v3"
+PROMPT_VERSION = "synth-v4"
 COMPANIES = ["Zenith Pay", "Orchid Wallet", "Kestrel Payments", "Meghna Fintech",
              "Lotus Remit", "Padma Finance", "Sundial Money", "Harbor Mobile"]
 
@@ -138,14 +138,14 @@ def valid_text(text, requirement_text, kind, included=None, omitted=None):
         return False
     if kind == "vague":
         # stricter: a vague line must not restate the requirement, even a short one
-        if too_similar(text, requirement_text, 0.2, 0.4, min_words=4):
+        if too_similar(text, requirement_text, 0.2, 0.25, min_words=3):
             return False
         return 45 <= n <= 240 and _sentences(text) <= 1
     if not 60 <= n <= 1000:
         return False
     for e in included or []:
         n_words = len(_content(e))
-        need = 0.8 if n_words >= 4 else (0.6 if n_words == 3 else 0.5)
+        need = 0.5 if n_words >= 8 else (0.8 if n_words >= 4 else (0.6 if n_words == 3 else 0.5))
         if coverage(e, text) < need:
             return False
     if any(coverage(e, text) >= 0.6 for e in (omitted or [])):
@@ -184,6 +184,30 @@ def decompose(req, call_json, cache):
                 elements.append(str(e).strip())
     cache[key] = elements[:6] or [req["title"]]
     return cache[key]
+
+
+def bullet_elements(text):
+    """Explicit bullet items of a requirement, or [] if it has no usable bullet list.
+
+    Only requirements written as a list ("...as follows: - A. - B.") can be
+    partly met in a way a person would agree on. Alternatives joined by OR,
+    very short bullets and very long lists are not used.
+    """
+    if re.search(r"\bOR\b", text):
+        return []
+    parts = re.split(r"\s-\s(?=[A-Z])", text)
+    items = [p.strip() for p in parts[1:]]
+    if not 2 <= len(items) <= 6 or any(len(i) < 15 for i in items):
+        return []
+    return items
+
+
+def elements_for(req, call_json, cache):
+    """(elements, structured). Bullets are exact; otherwise the LLM splits the text."""
+    items = bullet_elements(req["text"])
+    if items:
+        return items, True
+    return decompose(req, call_json, cache), False
 
 
 def choose_level(n_elements, rng):
@@ -234,8 +258,9 @@ def generate_policy(reqs, name, company, call_json, call_text, cache, n_reqs, rn
     sections, labels, details, dropped = {}, [], {}, []
 
     for req in chosen:
-        elements = decompose(req, call_json, cache)
-        level = choose_level(len(elements), rng)
+        elements, structured = elements_for(req, call_json, cache)
+        # 'partial' only where the requirement is a real list; otherwise covered/gap
+        level = choose_level(len(elements) if structured else 1, rng)
         included = pick_elements(elements, level, rng)
         kind, snippet = level, None
 
