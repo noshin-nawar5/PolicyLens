@@ -118,9 +118,12 @@ def cmd_synth(a):
 
 
 def cmd_synth_audit(a):
-    from .synth import audit_report
+    from .synth import audit_report, interactive_audit
 
-    print(audit_report(a.file))
+    if a.interactive:
+        print(interactive_audit(a.file))
+    else:
+        print(audit_report(a.file))
 
 
 def cmd_init_key(a):
@@ -150,6 +153,75 @@ def cmd_ask(a):
     print("\nSources:")
     for s in sources:
         print(f"- [{s['section']}] {s['text'][:120]}...")
+
+
+def cmd_train(a):
+    from .classify import load_synth_pairs, train_classifier
+    from .gap import get_embedder
+
+    req_text = {r["req_id"]: r["text"] for r in load_requirements(a.standard)}
+    embedder = get_embedder(a.model)
+    synth = Path(a.synth_dir or f"data/synth/{a.standard}")
+    dev = load_synth_pairs(req_text, embedder, "dev", synth, a.top_k)
+    names = sorted(dev["policy"].unique())
+    val_names = names[len(names) - a.val_policies:] if a.val_policies else []
+    val = dev[dev["policy"].isin(val_names)]
+    train = dev[~dev["policy"].isin(val_names)]
+    print(f"Training on {len(train)} rows from {len(names) - len(val_names)} dev policies; "
+          f"validating on {len(val)} rows from {val_names}.")
+    print("Train labels:", train["label"].value_counts().to_dict())
+    train_classifier(train, val, a.classifier, a.out, epochs=a.epochs, lr=a.lr,
+                     batch=a.batch, seed=a.seed)
+    print(f"\nBest epoch saved to {a.out}. Next: policylens compare")
+
+
+def cmd_compare(a):
+    from .classify import (confusion, load_finco_pairs, load_synth_pairs, majority_label,
+                           predict, predict_thresholds, result_row, results_markdown,
+                           tune_thresholds)
+    from .gap import get_embedder
+
+    req_text = {r["req_id"]: r["text"] for r in load_requirements(a.standard)}
+    embedder = get_embedder(a.model)
+    synth = Path(a.synth_dir or f"data/synth/{a.standard}")
+    dev = load_synth_pairs(req_text, embedder, "dev", synth, a.top_k)
+    test = load_synth_pairs(req_text, embedder, "test", synth, a.top_k)
+    sets = {"synthetic test": test}
+    if Path(a.key).exists() and Path(a.policy).exists():
+        sets["FinCo (hand-labelled)"] = load_finco_pairs(req_text, embedder, a.policy, a.key, a.top_k)
+
+    major = majority_label(dev)
+    cov_th, par_th = tune_thresholds(dev)
+    print(f"Majority label (dev): {major}. Embedding thresholds tuned on dev: covered>={cov_th}, partial>={par_th}")
+
+    rows, matrices = [], {}
+    for name, df in sets.items():
+        true = df["label"].tolist()
+        rows.append(result_row("majority label", name, true, [major] * len(df)))
+        rows.append(result_row("embedding thresholds", name, true, predict_thresholds(df, cov_th, par_th)))
+        if Path(a.classifier_dir).exists():
+            pred, _ = predict(a.classifier_dir, df)
+            rows.append(result_row("trained cross-encoder", name, true, pred))
+            matrices[name] = confusion(true, pred)
+    table = pd.DataFrame(rows)
+    print("\n" + table.to_string(index=False))
+    for name, mat in matrices.items():
+        print(f"\nConfusion matrix, trained cross-encoder on {name} (rows = true):\n{mat}")
+    if not Path(a.classifier_dir).exists():
+        print(f"\n(No trained model in {a.classifier_dir}: run `policylens train` first.)")
+
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    table.to_csv(out / "results.csv", index=False)
+    notes = [
+        f"Fit on {len(dev)} dev rows; scored on {len(test)} synthetic test rows"
+        + (f" and {len(sets['FinCo (hand-labelled)'])} FinCo rows." if len(sets) > 1 else "."),
+        "Embedding thresholds and the classifier were fit on dev policies only.",
+        "Synthetic policies are tidier than real ones; read the FinCo rows as the harder test.",
+        "n_partial is the number of partial rows in that set: F1 on few rows is noisy.",
+    ]
+    (out / "RESULTS.md").write_text("# Results\n\n" + results_markdown(table, notes), encoding="utf-8")
+    print(f"\nSaved {out / 'results.csv'} and {out / 'RESULTS.md'}")
 
 
 def _common(s, with_model=True):
@@ -208,7 +280,33 @@ def main(argv=None):
 
     s = sub.add_parser("synth-audit", help="summarise your hand check of generated labels")
     s.add_argument("--file", required=True, help="path to audit_sample.csv with label_ok filled in")
+    s.add_argument("--interactive", action="store_true", help="walk through unchecked rows in the terminal")
     s.set_defaults(fn=cmd_synth_audit)
+
+    s = sub.add_parser("train", help="fine-tune the compliance classifier on the dev policies")
+    s.add_argument("--standard", default="pci-dss-4")
+    s.add_argument("--synth-dir", help="default data/synth/<standard>")
+    s.add_argument("--model", default="all-MiniLM-L6-v2", help="embedding model used to pick evidence")
+    s.add_argument("--classifier", default="cross-encoder/nli-MiniLM2-L6-H768", help="model to fine-tune")
+    s.add_argument("--top-k", type=int, default=2, help="evidence paragraphs per requirement")
+    s.add_argument("--val-policies", type=int, default=2, help="last N dev policies held out to pick the best epoch")
+    s.add_argument("--epochs", type=int, default=6)
+    s.add_argument("--lr", type=float, default=3e-5)
+    s.add_argument("--batch", type=int, default=8)
+    s.add_argument("--seed", type=int, default=7)
+    s.add_argument("--out", default="models/classifier")
+    s.set_defaults(fn=cmd_train)
+
+    s = sub.add_parser("compare", help="score majority / embedding / trained model on test policies and FinCo")
+    s.add_argument("--standard", default="pci-dss-4")
+    s.add_argument("--synth-dir", help="default data/synth/<standard>")
+    s.add_argument("--model", default="all-MiniLM-L6-v2")
+    s.add_argument("--top-k", type=int, default=2)
+    s.add_argument("--classifier-dir", default="models/classifier")
+    s.add_argument("--policy", default="data/policies/finco_policy.md")
+    s.add_argument("--key", default="data/eval/answer_key.csv")
+    s.add_argument("--out", default="results")
+    s.set_defaults(fn=cmd_compare)
 
     s = sub.add_parser("init-key", help="create a blank answer key to label by hand")
     s.add_argument("standard")
