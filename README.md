@@ -1,182 +1,158 @@
 # PolicyLens
 
-Check a security policy against a public standard (PCI DSS) using sentence embeddings and a small local LLM, then ask questions about the policy through a RAG chat.
+Check a security policy against a public standard (PCI DSS, Bangladesh Bank ICT Guideline, OWASP Top 10): find which requirements the policy covers, only partly covers, or misses. Embeddings, a small trained classifier and an optional local LLM do the checking; a RAG chat answers questions about the policy.
 
-> **Status:** student project (v0.1), evaluated on one section of one standard and one fictional policy. It is a review aid for a human reviewer, **not** an audit or compliance verdict. Read [Results](#results) and [Limitations](#limitations) before relying on any output.
+> **Status:** student project. It is a review aid for a human reviewer, **not** an audit or a compliance verdict. Everything here uses public standards and fictional policies. Read [Results](#results) and [Limitations](#limitations) before relying on any output.
 
 ## What it does
 
-1. **Parses a standard** (PDF) into structured requirements (`req_id`, `text`, section, objective, applicability notes).
-2. **Detects gaps with embeddings.** Each requirement is matched to the most similar chunk of the policy. The similarity score becomes `covered`, `partial` or `gap`.
-3. **Verifies with a local LLM.** For each requirement, an LLM splits it into elements and says whether the policy states each one, quoting evidence. The status is derived by code from the elements, and an element only counts if its quote really appears in the policy text.
-4. **Answers questions** about the policy (RAG with LangChain + Chroma + a local LLM) and says when the policy is silent.
-5. **Evaluates itself** against a hand-labelled answer key (accuracy, per-class precision/recall/F1, macro-F1, threshold sweep).
+1. **Parses standards** into structured requirements: PCI DSS v4.0.1 (239 requirements), Bangladesh Bank ICT Security Guideline v4.0 (738), OWASP Top 10:2025 prevention controls (104).
+2. **Detects gaps with embeddings.** Each requirement is matched to the closest part of the policy, and the similarity becomes `covered`, `partial` or `gap`.
+3. **Classifies with a trained model.** A small cross-encoder is fine-tuned on synthetic policies with known labels and reads (requirement, closest policy text).
+4. **Verifies with a local LLM** (optional, Ollama): splits a requirement into elements and asks whether the policy states each one, quoting evidence.
+5. **Generates synthetic test policies** with known labels, so results can be measured on more than one hand-labelled policy.
+6. **Answers questions** about a policy (RAG: LangChain + Chroma + local LLM).
+7. **Maps controls between standards** (`map`, experimental: only about 2 or 3 of 8 spot checks were right, so treat it as a suggestion list).
 
-Everything runs locally. No policy text is sent to an external service.
+## Results
 
-## How it works
+Three ways of labelling a requirement as covered / partial / gap, scored on policies the model never saw. Thresholds and the model were fitted on the *dev* policies only.
 
-```mermaid
-flowchart LR
-    A[Standard PDF] -->|ingest| B[requirements.json]
-    P[Policy .md/.txt] -->|chunk| C[policy chunks]
-    B --> E[sentence-transformers embeddings]
-    C --> E
-    E --> G[Similarity per requirement]
-    G --> R1[gap report]
-    G -->|top-k chunks| V[Local LLM element check via Ollama]
-    V --> R2[verified report with quoted evidence]
-    C --> S[(Chroma store)]
-    Q[Question] --> S
-    S -->|top-k chunks| L[Local LLM via LangChain]
-    L --> ANS[Answer + source sections]
-    R1 --> EV[evaluate vs answer key]
-    R2 --> EV
-```
+| Test set | Method | Accuracy | Macro-F1 | Partial F1 |
+|---|---|---|---|---|
+| Synthetic test, 132 rows | Always guess the common label (gap) | 0.591 | 0.248 | 0.00 |
+| | Embedding thresholds | 0.742 | 0.590 | 0.21 |
+| | **Trained cross-encoder** | **0.780** | **0.728** | **0.60** |
+| Synthetic partial-rich test, 68 rows | Embedding thresholds | 0.588 | 0.429 | 0.52 |
+| | **Trained cross-encoder** | **0.721** | **0.596** | **0.64** |
+| FinCo (hand-written, 19 rows) | Always guess gap | 0.368 | 0.179 | 0.00 |
+| | Embedding thresholds | 0.474 | 0.306 | 0.33 |
+| | Trained cross-encoder | 0.368 | 0.187 | 0.00 |
 
-More detail in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Full table: [results/RESULTS.md](results/RESULTS.md).
+
+**How to read this**
+
+- **On synthetic policies the trained model beats the embedding method** (macro-F1 0.73 against 0.59). Partial is the hard class: it finds 6 of 9 partial rows on the balanced test set. With so few partial rows, that figure is noisy.
+- **It does not transfer to the hand-written FinCo policy.** The model calls almost everything "gap" there (9 of 10 partial rows). FinCo has only 19 rows, so this is a signal, not a measurement. Synthetic policies are tidier and more uniform than real ones, so a model trained on them has not learned real-world wording.
+- **Overall accuracy is 78% at best. No 85% claim is made.**
+- The earlier LLM-only experiments on FinCo are kept below for context.
+
+### LLM check on FinCo (Requirement 6, 19 rows)
+
+| Method | Accuracy | Macro-F1 |
+|---|---|---|
+| MiniLM, paragraph chunks, default thresholds | 0.26 | 0.20 |
+| MPNet, paragraph chunks, default thresholds | 0.42 | 0.38 |
+| llama3.2 3B, prompt v1 | 0.68 | 0.61 |
+| llama3.2 3B, prompt v2 | 0.47 | 0.39 |
+| qwen2.5 3B, prompt v1 | 0.42 | 0.28 |
+
+Prompt v2 was written after seeing a v1 error, so it is partly tuned to that case. The same model scored 0.68 or 0.47 depending on wording: with 19 rows, the best number may be partly luck.
+
+## How the synthetic data is made, and how far to trust it
+
+Policies are generated so that the label is decided by code *before* the text is written: code chooses which parts of a requirement a policy will state, a local LLM (qwen2.5 3B) writes text for those parts only, and validators reject text that leaks standard names or requirement numbers, copies the requirement, or states a part that was meant to be left out. A different model from the one being evaluated writes the text. Dev and test policies use disjoint sets of requirements.
+
+Labels:
+
+- **covered**: every part of the requirement is stated.
+- **partial**: some parts are stated, at least one is missing. Only requirements written as bullet lists can be partial (94 of 239 in PCI DSS).
+- **gap**: nothing specific is stated: either omitted, or only a vague good-intention sentence.
+
+**Label noise.** Samples of generated rows were checked by reading each requirement against its policy text. The reader was an AI, not an independent human:
+
+| Sample | Rows | Wrong | Noise |
+|---|---|---|---|
+| Balanced policies, earlier version | 20 | 2 | about 10% |
+| Partial-rich policies, 40-row sample | 40 | 8 | 20% |
+| ...of which `partial` labels | 24 | 7 | about 29% |
+| ...of which `gap`, `covered` | 16 | 1 | about 6% |
+
+So partial labels are the least reliable: the generated text sometimes states the left-out part loosely, or changes the meaning of a stated part. Partial scores above are measured against labels that are about a quarter wrong, so they are best read as a lower bound on what the classifier could do. An independent human audit would be better. The audit sheet is `data/synth/<standard>/audit_sample.csv` (git-ignored), summarised by `policylens synth-audit`.
 
 ## Quick start
 
-Requirements: Python 3.10+. [Ollama](https://ollama.com) is only needed for `verify`, `ask` and the chat tab.
+Requirements: Python 3.10+. [Ollama](https://ollama.com) is only needed for `verify`, `ask`, the chat tab and for generating new synthetic policies.
 
 ```bash
-git clone https://github.com/noshin-nawar5/policylens.git
-cd policylens
-
+git clone https://github.com/noshin-nawar5/PolicyLens.git
+cd PolicyLens
 python -m venv .venv
-source .venv/bin/activate          # Windows PowerShell: .venv\Scripts\activate
-pip install -r requirements.txt    # large download: includes PyTorch
+.venv\Scripts\activate             # macOS/Linux: source .venv/bin/activate
+pip install -e ".[ml,app,dev]"
 ```
 
-**Get the standard.** PCI DSS is free but copyrighted, so it is not included. Download PCI DSS v4.0.1 and save it as `data/standards/PCI-DSS-v4_0_1.pdf`. Details in [docs/DATA.md](docs/DATA.md).
+**Get the standards.** PCI DSS is free but copyrighted, so it is not included (save the PDF as `data/standards/PCI-DSS-v4_0_1.pdf`; see [docs/DATA.md](docs/DATA.md)). The Bangladesh Bank guideline is a public PDF. OWASP is fetched automatically.
 
 ```bash
-policylens ingest pci-dss-4 --debug      # parse Requirement 6 (expect 19 requirements)
-policylens gap                           # embedding-based gap report on the sample policy
-streamlit run app/streamlit_app.py       # web app
+policylens ingest pci-dss-4
+policylens gap                    # embedding gap report on the sample policy
+policylens train                  # fine-tune the classifier on data/synth/pci-dss-4
+policylens compare                # write results/RESULTS.md
+pytest -q
 ```
 
-For the LLM features:
-
-```bash
-ollama pull llama3.2                     # about 2 GB
-policylens verify                        # LLM element-by-element check
-policylens ask "What does the policy say about code review?"
-```
-
-Run all commands from the repo root. The first `gap` run downloads the embedding model from Hugging Face (about 90 MB for MiniLM, about 400 MB for MPNet), so it needs internet once.
+The synthetic policies are in `data/synth/`, so `train` and `compare` work without Ollama.
 
 ### Command reference
 
 | Command | Purpose |
 |---|---|
-| `policylens ingest <standard-id> [--debug]` | PDF to `data/processed/<id>.json` |
-| `policylens gap [--model M] [--chunk-mode paragraph\|sentence] [--out FILE]` | Embedding gap report |
-| `policylens verify [--llm NAME] [--prompt v1\|v2] [--top-k N] [--only 6.5.5,6.4.1] [--out FILE]` | LLM element check (needs Ollama) |
-| `policylens init-key <standard-id>` | Blank answer key to label by hand |
-| `policylens eval [--report FILE] [--key FILE] [--sweep]` | Score a report against the answer key |
-| `policylens ask "question" [--llm NAME]` | One-off RAG question (needs Ollama) |
+| `policylens ingest <standard-id> [--debug]` | PDF (or OWASP markdown) to `data/processed/<id>.json` |
+| `policylens gap [--model M] [--chunk-mode paragraph\|sentence]` | Embedding gap report |
+| `policylens verify [--llm NAME] [--only 6.5.5,6.4.1]` | LLM element check (needs Ollama) |
+| `policylens synth --dev-policies 10 --test-policies 5 [--rich-dev-policies 12 --rich-test-policies 4]` | Generate synthetic policies (needs Ollama) |
+| `policylens synth-audit --file FILE` | Summarise a checked audit sheet |
+| `policylens train [--epochs 8]` | Fine-tune the classifier |
+| `policylens compare` | Score majority / embedding / trained model |
+| `policylens map --source bb-ict-4 --target pci-dss-4` | Map controls between standards (experimental) |
+| `policylens init-key <id>` / `policylens eval` | Hand-label an answer key and score a report |
+| `policylens ask "question"` | One-off RAG question (needs Ollama) |
 
-`--model` defaults to `all-MiniLM-L6-v2`; `all-mpnet-base-v2` is the other model tested. Add `--help` to any command for all options.
-
-## Results
-
-Requirement 6 of PCI DSS v4.0.1 (19 requirements) against the fictional FinCo policy, scored against a hand-labelled key (2 covered, 10 partial, 7 gap). Default thresholds (covered at 0.55, partial at 0.40), no tuning.
-
-| Method | Accuracy | Macro-F1 | Gap precision | Gap recall |
-|---|---|---|---|---|
-| MiniLM, paragraph chunks | 0.26 | 0.20 | 0.33 | 0.14 |
-| MPNet, paragraph chunks | 0.42 | 0.38 | 0.67 | 0.29 |
-| MiniLM, sentence chunks | 0.21 | 0.17 | 0.00 | 0.00 |
-| MPNet, sentence chunks | 0.26 | 0.21 | 0.00 | 0.00 |
-| llama3.2 3B, prompt v1 | 0.68 | 0.61 | 0.60 | 0.43 |
-| llama3.2 3B, prompt v2 | 0.47 | 0.39 | 0.50 | 0.14 |
-| qwen2.5 3B, prompt v1 | 0.42 | 0.28 | 0.38 | 0.86 |
-
-Prompt v2 was written after seeing the v1 error on requirement 6.5.5, so it is partly tuned to that case. Threshold sweeps (`policylens eval --sweep`) score higher, but they tune on the same 19 rows they are scored on, so they are optimistic and not reported here.
-
-### What the results suggest
-
-- **Embedding similarity alone cannot separate covered from partial.** It finds the right topic, not whether every element is stated. Sentence-sized chunks made this worse, because short sentences share wording with requirements and everything looked covered.
-- **Small local LLMs are unstable.** The same model scored 0.68 or 0.47 depending on the instruction wording, and a second model (qwen2.5) was far too strict. With 19 rows, the best number may be partly luck.
-- **Most useful as triage.** The tool is better at surfacing candidate gaps with quoted evidence for a human to confirm than at giving a verdict.
-
-Results were produced on a laptop with 8 GB RAM and no GPU, which limited the LLMs to about 3B parameters.
-
-## Evaluating it yourself
-
-1. `policylens init-key pci-dss-4` creates a blank key.
-2. Read each requirement and the policy, then fill the `label` column (`covered`, `partial`, `gap`) **before** looking at tool output.
-3. `policylens gap ...` or `policylens verify ...`, then `policylens eval --report <file>`.
-
-The key in this repo was drafted with AI assistance and reflects a single reviewer's judgement; some rows are borderline (see `docs/answer_key_rationale.md`). Rule used: *covered* = the policy states the control including every element; *partial* = some elements stated with specifics; *gap* = not mentioned, or only a generic statement. Method and caveats in [docs/EVALUATION.md](docs/EVALUATION.md).
+Add `--help` to any command.
 
 ## Project structure
 
 ```
 config/standards.yaml      registry of supported standards and PDF layout settings
-data/policies/             fictional sample policy (FinCo)
-data/eval/                 answer key (hand-labelled)
-data/standards/            put downloaded standard PDFs here (git-ignored)
-data/processed/            generated JSON and reports (git-ignored)
+data/policies/             fictional hand-written policy (FinCo)
+data/eval/                 hand-labelled answer key for FinCo
+data/synth/<standard>/     generated policies + labels (dev01.., devp01.., test01.., testp01..)
+data/standards/            standards you download (git-ignored)
+data/processed/            parsed requirements and reports (git-ignored)
+models/                    trained classifier weights (git-ignored)
+results/                   comparison tables
 src/policylens/
-    ingest.py              PDF -> requirements JSON (layout-aware)
-    chunking.py            policy -> chunks (paragraph or sentence)
-    gap.py                 embeddings + similarity + labels
-    verify.py              LLM element-by-element check with evidence guard
+    ingest.py              PDF / markdown -> requirements
+    chunking.py            policy -> chunks
+    gap.py                 embeddings, similarity, thresholds
+    classify.py            trained cross-encoder, baselines, comparison
+    synth.py               synthetic policy generator and validators
+    verify.py              LLM element check with evidence guard
+    mapping.py             cross-standard mapping (experimental)
     rag.py                 LangChain + Chroma + Ollama chat
-    evaluate.py            metrics and threshold sweep
+    evaluate.py            metrics
     cli.py                 command-line interface
-app/streamlit_app.py       web UI (gap report tab, chat tab)
+app/streamlit_app.py       web UI
 tests/                     unit tests (no model download needed)
-docs/                      architecture, data, evaluation notes
 ```
-
-## Extending it
-
-**More requirements from PCI DSS:** in `config/standards.yaml`, add the top-level numbers to `include_top_level` and widen `layout.pages` (PDF page numbers, 1-based). Note that the sample policy only covers software development and change management, so other requirements will mostly show as gaps; test them with a policy that covers them.
-
-**Another standard:** add a block to `config/standards.yaml`. For single-column documents leave out `layout` (plain mode); for multi-column tables like PCI DSS add a `layout` block with the column x-range and page range. Run `policylens ingest <id> --debug` and inspect the output. If the numbering style differs from `6.4.1`, adjust the regexes at the top of `src/policylens/ingest.py`.
 
 ## Limitations
 
-- **Similarity is not compliance.** A policy chunk can discuss the same topic as a requirement without meeting it.
-- **Small, single-labeller test.** 19 requirements, one fictional policy, and one set of labels. Do not generalise the numbers.
-- **The evidence check is shallow.** It confirms a quoted sentence exists in the policy text, not that the sentence actually supports the element. A model can quote an unrelated sentence and pass.
-- **LLM output varies** with model, prompt wording and, to a small degree, between runs. 3B-parameter models are weak at this task.
-- **The parser is layout-specific.** Layout settings were measured on the PCI DSS v4.0.1 PDF (a 3-column table, left column only). Other editions or documents need their own settings.
-- **Policy formats.** Only `.md` and `.txt` policies are supported.
-- Embedding models truncate long inputs (MiniLM at about 256 tokens), so long requirements may lose their tail.
-- The RAG chat is implemented, but end-to-end testing with a live model is still pending.
+- **Synthetic is not real.** The trained model is fitted to machine-written policies and did not carry over to a hand-written one. FinCo is 19 rows, so more hand-labelled policies would be the most valuable next step.
+- **Partial is the weakest class**, both for the model (few examples) and for the labels (about 29% wrong in the sample audited).
+- **Labels were checked by an AI, not by an independent human.** The audit samples are small.
+- **Similarity is not compliance.** A policy paragraph can discuss a topic without meeting the requirement.
+- **The evidence check is shallow.** It confirms a quoted sentence exists in the policy, not that it supports the element.
+- **LLM output varies** with model and prompt wording; 3B models are weak at this task. All runs were on a laptop with 8 GB RAM and no GPU.
+- **Parsers are layout-specific** (measured on the editions named above).
+- Policies must be `.md` or `.txt`.
 
-## Roadmap
+## Licences and credits
 
-- [ ] Larger LLM and a second human labeller
-- [ ] Stronger evidence check (does the quote support the element?)
-- [ ] PDF/DOCX policy upload
-- [ ] Remaining PCI DSS requirements, and more standards (e.g. OWASP ASVS)
-- [ ] Test the chat tab end to end and document it
-
-## Disclaimer and data
-
-- No real company policy or confidential data is used anywhere in this project. The FinCo policy is invented.
-- PCI DSS is the property of the PCI Security Standards Council. This repo does not redistribute it.
-- Output is an indication for human reviewers, not legal, audit or compliance advice.
-
-## Development
-
-```bash
-pip install -r requirements.txt
-pytest
-```
-
-Tests use a fake embedder and a fake LLM, so they need no model downloads. CI runs them on Python 3.11. Run `pip freeze > requirements-lock.txt` in a working environment and commit it to pin versions. See [CONTRIBUTING.md](CONTRIBUTING.md).
-
-## Licence
-
-MIT. See [LICENSE](LICENSE).
-
-## Author
-
-Noshin Nawar ([GitHub](https://github.com/noshin-nawar5) | [LinkedIn](https://www.linkedin.com/in/noshin-nawar5) | [Hugging Face](https://huggingface.co/noshin-nawar))
+- Code: MIT (see `LICENSE`).
+- **PCI DSS** is copyrighted by the PCI Security Standards Council. The standard text is not included in this repo; users download it themselves.
+- **OWASP Top 10:2025** is by the OWASP Foundation, licensed [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). The tool reads its prevention controls from the public repository. Credit: OWASP Foundation.
+- **Bangladesh Bank Guideline on ICT Security v4.0 (2023)** is a public document; the PDF is not included.
+- All policies in this repo are fictional or synthetic. No real company data is used.
