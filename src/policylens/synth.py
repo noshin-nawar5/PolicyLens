@@ -31,7 +31,7 @@ import pandas as pd
 from .config import load_requirements
 from .verify import parse_llm_json
 
-PROMPT_VERSION = "synth-v4"
+PROMPT_VERSION = "synth-v5"
 COMPANIES = ["Zenith Pay", "Orchid Wallet", "Kestrel Payments", "Meghna Fintech",
              "Lotus Remit", "Padma Finance", "Sundial Money", "Harbor Mobile"]
 
@@ -218,6 +218,12 @@ def choose_level(n_elements, rng):
     return "covered" if r < 0.55 else "gap"
 
 
+def choose_level_rich(rng):
+    """Partial-rich policies: only used on requirements written as bullet lists."""
+    r = rng.random()
+    return "covered" if r < 0.25 else ("partial" if r < 0.75 else "gap")
+
+
 def pick_elements(elements, level, rng):
     if level == "covered":
         return list(elements)
@@ -251,8 +257,14 @@ def _section_key(req):
 
 # ---- one policy ---------------------------------------------------------------
 def generate_policy(reqs, name, company, call_json, call_text, cache, n_reqs, rng,
-                    progress=print):
-    """Return {"markdown", "labels", "details", "dropped"} for one policy."""
+                    progress=print, partial_rich=False):
+    """Return {"markdown", "labels", "details", "dropped"} for one policy.
+
+    partial_rich=True keeps only requirements written as a bullet list and makes
+    half of them partial, so a classifier gets enough partial examples to learn from.
+    """
+    if partial_rich:
+        reqs = [r for r in reqs if bullet_elements(r["text"])]
     order = {r["req_id"]: i for i, r in enumerate(reqs)}
     chosen = sorted(rng.sample(reqs, min(n_reqs, len(reqs))), key=lambda r: order[r["req_id"]])
     sections, labels, details, dropped = {}, [], {}, []
@@ -260,7 +272,8 @@ def generate_policy(reqs, name, company, call_json, call_text, cache, n_reqs, rn
     for req in chosen:
         elements, structured = elements_for(req, call_json, cache)
         # 'partial' only where the requirement is a real list; otherwise covered/gap
-        level = choose_level(len(elements) if structured else 1, rng)
+        level = choose_level_rich(rng) if partial_rich else \
+            choose_level(len(elements) if structured else 1, rng)
         included = pick_elements(elements, level, rng)
         kind, snippet = level, None
 
@@ -309,7 +322,8 @@ def generate_policy(reqs, name, company, call_json, call_text, cache, n_reqs, rn
 
 # ---- whole dataset ------------------------------------------------------------
 def run_synth(standard, out_dir, call_json, call_text, dev_policies=3, test_policies=2,
-              reqs_per_policy=40, seed=7, llm_name="", overwrite=False, progress=print):
+              reqs_per_policy=40, seed=7, llm_name="", overwrite=False, progress=print,
+              rich_dev_policies=0, rich_test_policies=0):
     reqs = load_requirements(standard)
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
@@ -326,10 +340,18 @@ def run_synth(standard, out_dir, call_json, call_text, dev_policies=3, test_poli
     by_id = {r["req_id"]: r for r in reqs}
     manifest = {"standard": standard, "prompt_version": PROMPT_VERSION, "generator_llm": llm_name,
                 "seed": seed, "policies": []}
+    old_manifest = out / "manifest.json"
+    if old_manifest.exists():  # keep entries of policies generated in earlier runs
+        try:
+            manifest["policies"] = json.loads(old_manifest.read_text(encoding="utf-8")).get("policies", [])
+        except ValueError:
+            pass
     audit_rows = []
 
     plan = [(f"dev{i + 1:02d}", "dev") for i in range(dev_policies)] + \
-           [(f"test{i + 1:02d}", "test") for i in range(test_policies)]
+           [(f"test{i + 1:02d}", "test") for i in range(test_policies)] + \
+           [(f"devp{i + 1:02d}", "dev") for i in range(rich_dev_policies)] + \
+           [(f"testp{i + 1:02d}", "test") for i in range(rich_test_policies)]
     for idx, (name, which) in enumerate(plan):
         md_path = out / f"{name}.md"
         if md_path.exists() and not overwrite:
@@ -339,13 +361,15 @@ def run_synth(standard, out_dir, call_json, call_text, dev_policies=3, test_poli
         rng = random.Random(f"{seed}-{name}")
         progress(f"Generating {name} ({which}, up to {reqs_per_policy} requirements)...")
         res = generate_policy(pool, name, COMPANIES[idx % len(COMPANIES)], call_json, call_text,
-                              cache, reqs_per_policy, rng, progress)
+                              cache, reqs_per_policy, rng, progress,
+                              partial_rich=name.startswith(("devp", "testp")))
         md_path.write_text(res["markdown"], encoding="utf-8")
         pd.DataFrame(res["labels"]).to_csv(out / f"{name}_labels.csv", index=False)
         (out / f"{name}_detail.json").write_text(
             json.dumps(res["details"], indent=2, ensure_ascii=False), encoding="utf-8")
         cache_path.write_text(json.dumps(cache, indent=2, ensure_ascii=False), encoding="utf-8")
         counts = pd.DataFrame(res["labels"])["label"].value_counts().to_dict()
+        manifest["policies"] = [p for p in manifest["policies"] if p["name"] != name]
         manifest["policies"].append({"name": name, "split": which, "labels": counts,
                                      "dropped": res["dropped"]})
         for row in random.Random(f"{seed}-audit-{name}").sample(

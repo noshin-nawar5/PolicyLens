@@ -1,0 +1,17 @@
+req_id,label,kind,n_elements,n_included
+1.3.1,partial,partial,2,1
+10.2.1.5,partial,partial,3,1
+10.6.2,gap,gap_omitted,6,0
+11.4.2,gap,gap_vague,5,0
+11.5.1,gap,gap_omitted,4,0
+2.3.2,gap,gap_omitted,2,0
+3.2.1,gap,gap_omitted,6,0
+3.6.1,partial,partial,4,3
+5.2.2,partial,partial,2,1
+6.2.3.1,partial,partial,2,1
+7.2.5,partial,partial,2,1
+8.2.4,partial,partial,2,1
+8.3.1,partial,partial,3,1
+8.3.10,partial,partial,2,1
+8.3.5,covered,covered,2,2
+8.6.1,partial,partial,6,1

@@ -199,3 +199,26 @@ def test_partial_uses_the_bullets_as_elements():
         assert r["n_elements"] == 3
     for r in par:
         assert 1 <= r["n_included"] < 3
+
+
+def test_partial_rich_policies_only_use_lists_and_have_many_partials():
+    reqs = [{"standard": "s", "req_id": f"9.{i}", "title": f"List {i}",
+             "text": "Controls apply as follows: - The owner reviews the register each quarter. "
+                     "- The register records every change made by staff. - Results go to the board.",
+             "section_id": "9", "section_title": "Lists"} for i in range(1, 41)]
+    mixed = reqs + REQS  # REQS have no bullet list: they must be ignored
+
+    def echo(system, user):
+        if "short section title" in system.lower():
+            return "Register Controls"
+        if "exactly ONE sentence" in system:
+            return "The Company values careful and thoughtful protection of what it looks after."
+        controls = [ln[2:] for ln in user.splitlines() if ln.startswith("- ")]
+        body = " ".join(controls).replace("The owner", "A named manager").replace("staff", "personnel")
+        return "The Company confirms that " + body[0].lower() + body[1:] + " This is part of daily practice here."
+
+    res = generate_policy(mixed, "devp01", "Orchid Wallet", fake_json, echo, {}, 40,
+                          random.Random(3), progress=None, partial_rich=True)
+    ids = {r["req_id"] for r in res["labels"]}
+    assert ids and all(i.startswith("9.") for i in ids)
+    assert sum(r["label"] == "partial" for r in res["labels"]) >= 0.3 * len(res["labels"])

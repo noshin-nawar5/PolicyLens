@@ -102,6 +102,8 @@ def cmd_synth(a):
             seed=a.seed,
             llm_name=a.llm,
             overwrite=a.overwrite,
+            rich_dev_policies=a.rich_dev_policies,
+            rich_test_policies=a.rich_test_policies,
         )
     except FileNotFoundError:
         raise  # e.g. standard not ingested yet: the message already says what to do
@@ -164,7 +166,8 @@ def cmd_train(a):
     synth = Path(a.synth_dir or f"data/synth/{a.standard}")
     dev = load_synth_pairs(req_text, embedder, "dev", synth, a.top_k)
     names = sorted(dev["policy"].unique())
-    val_names = names[len(names) - a.val_policies:] if a.val_policies else []
+    plain = [n for n in names if not n.startswith("devp")]  # validate on the balanced ones
+    val_names = plain[len(plain) - a.val_policies:] if a.val_policies else []
     val = dev[dev["policy"].isin(val_names)]
     train = dev[~dev["policy"].isin(val_names)]
     print(f"Training on {len(train)} rows from {len(names) - len(val_names)} dev policies; "
@@ -187,6 +190,11 @@ def cmd_compare(a):
     dev = load_synth_pairs(req_text, embedder, "dev", synth, a.top_k)
     test = load_synth_pairs(req_text, embedder, "test", synth, a.top_k)
     sets = {"synthetic test": test}
+    try:
+        sets["synthetic test (partial-rich)"] = load_synth_pairs(
+            req_text, embedder, "testp", synth, a.top_k)
+    except FileNotFoundError:
+        pass
     if Path(a.key).exists() and Path(a.policy).exists():
         sets["FinCo (hand-labelled)"] = load_finco_pairs(req_text, embedder, a.policy, a.key, a.top_k)
 
@@ -272,6 +280,10 @@ def main(argv=None):
     s.add_argument("--llm", default="llama3.2", help="generator model (use a different one than you evaluate)")
     s.add_argument("--dev-policies", type=int, default=3)
     s.add_argument("--test-policies", type=int, default=2)
+    s.add_argument("--rich-dev-policies", type=int, default=0,
+                   help="extra dev policies made only of bullet-list requirements, half of them partial")
+    s.add_argument("--rich-test-policies", type=int, default=0,
+                   help="same, for the test split (reported separately)")
     s.add_argument("--reqs-per-policy", type=int, default=40)
     s.add_argument("--seed", type=int, default=7)
     s.add_argument("--out", help="output folder (default data/synth/<standard>)")

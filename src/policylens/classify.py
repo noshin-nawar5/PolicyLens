@@ -77,7 +77,15 @@ def load_synth_pairs(req_text, embedder, split, synth_dir, top_k=2):
     """All examples of the synthetic policies whose names start with `split` (dev/test)."""
     synth_dir = Path(synth_dir)
     frames = []
-    for lab_path in sorted(synth_dir.glob(f"{split}*_labels.csv")):
+    # "dev"/"test" = balanced policies (dev01..), "devp"/"testp" = partial-rich ones.
+    # "dev" also loads the partial-rich dev policies as extra training data.
+    pats = [f"{split}[0-9]*_labels.csv"]
+    if split in ("dev",):
+        pats.append(f"{split}p[0-9]*_labels.csv")
+    paths = sorted({p for pat in pats for p in synth_dir.glob(pat)})
+    if split in ("testp", "devp"):
+        paths = sorted(synth_dir.glob(f"{split}[0-9]*_labels.csv"))
+    for lab_path in paths:
         name = lab_path.name[: -len("_labels.csv")]
         md = synth_dir / f"{name}.md"
         if not md.exists():

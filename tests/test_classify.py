@@ -124,3 +124,14 @@ def test_train_and_predict_smoke_with_a_tiny_local_model(tmp_path):
     labels, probs = predict(out, df, max_len=32)
     assert len(labels) == 12 and set(labels) <= set(LABELS)
     assert probs.shape == (12, 3) and np.allclose(probs.sum(axis=1), 1, atol=1e-4)
+
+
+def test_plain_and_partial_rich_policies_are_loaded_separately(tmp_path):
+    for name in ["dev01", "devp01", "test01", "testp01"]:
+        (tmp_path / f"{name}.md").write_text(POLICY, encoding="utf-8")
+        pd.DataFrame({"req_id": ["1.1"], "label": ["covered"], "kind": ["covered"]}).to_csv(
+            tmp_path / f"{name}_labels.csv", index=False)
+    emb = FakeEmbedder()
+    assert set(load_synth_pairs(REQ, emb, "dev", tmp_path)["policy"]) == {"dev01", "devp01"}
+    assert set(load_synth_pairs(REQ, emb, "test", tmp_path)["policy"]) == {"test01"}
+    assert set(load_synth_pairs(REQ, emb, "testp", tmp_path)["policy"]) == {"testp01"}
