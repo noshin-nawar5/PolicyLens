@@ -4,6 +4,8 @@ Check a security policy against a public standard (PCI DSS, Bangladesh Bank ICT 
 
 > **Status:** student project. It is a review aid for a human reviewer, **not** an audit or a compliance verdict. Everything here uses public standards and fictional policies. Read [Results](#results) and [Limitations](#limitations) before relying on any output.
 
+**Live demo:** https://policylens-grcasistant.streamlit.app/ (runs the similarity method and the trained model side by side; the app wakes up after a short pause if nobody has used it for a while). The trained classifier is on Hugging Face: https://huggingface.co/noshin-nawar/policylens-classifier
+
 ## What it does
 
 1. **Parses standards** into structured requirements: PCI DSS v4.0.1 (239 requirements), Bangladesh Bank ICT Security Guideline v4.0 (738), OWASP Top 10:2025 prevention controls (104).
@@ -134,7 +136,8 @@ src/policylens/
     rag.py                 LangChain + Chroma + Ollama chat
     evaluate.py            metrics
     cli.py                 command-line interface
-app/streamlit_app.py       web UI
+app/streamlit_app.py       web UI (local, with the Ollama chat)
+space/                     public demo app (Streamlit Community Cloud), sample policies
 tests/                     unit tests (no model download needed)
 ```
 

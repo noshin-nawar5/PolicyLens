@@ -23,6 +23,20 @@ SAMPLES = {
     "Synthetic policy (machine-generated)": HERE / "samples" / "synthetic_policy_example.md",
 }
 COLORS = {"covered": "#c8e6c9", "partial": "#fff3c4", "gap": "#ffcdd2"}
+EXAMPLE_REQUIREMENTS = [
+    "Every code change is reviewed by a second person before it is released.",
+    "Developers complete secure coding training when they join and at least once a year.",
+    "Live customer data is never used in development or test environments.",
+    "Changes to production need a documented approval and a tested rollback plan.",
+    "Security vulnerabilities are fixed within a set time that depends on their severity.",
+    "Third-party libraries are listed in an inventory and updated when security fixes are released.",
+    "Web applications are protected against common attacks such as injection and cross-site scripting.",
+    "Penetration testing is performed at least once a year and after major changes.",
+    "Wireless access points are inventoried and each one has a documented business reason.",
+    "Audit logs are kept for at least twelve months, with the last three months available immediately.",
+    "A named executive is accountable for information security.",
+    "Users are given guidance on how often and when to change their passwords.",
+]
 MAX_POLICY_CHARS = 30_000
 MAX_REQS = 120
 
@@ -90,8 +104,14 @@ with left:
 
 with right:
     st.subheader("2. Requirements")
-    src = st.radio("Requirement source", ["OWASP Top 10:2025 prevention controls", "Type my own"])
-    if src.startswith("OWASP"):
+    EX = "Example requirements (short, written for this demo)"
+    src = st.radio("Requirement source", [EX, "OWASP Top 10:2025 prevention controls", "Type my own"])
+    if src == EX:
+        reqs = [{"req_id": f"E{i + 1}", "text": t} for i, t in enumerate(EXAMPLE_REQUIREMENTS)]
+        st.caption("Generic one-line controls in my own words, not quotes from any standard. "
+                   "They suit the two sample policies. Nobody has labelled the right answers, so judge the "
+                   "output yourself.")
+    elif src.startswith("OWASP"):
         owasp = json.loads(OWASP.read_text(encoding="utf-8"))
         cats = sorted({f"{r['section_id']} {r['section_title']}" for r in owasp})
         pick = st.multiselect("Categories (leave empty for a small default set)", cats)
