@@ -1,0 +1,938 @@
+[
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A01-P01",
+    "title": "Access control is only effective when implemented in trusted server-side code or serverless APIs, where the...",
+    "text": "Access control is only effective when implemented in trusted server-side code or serverless APIs, where the attacker cannot modify the access control check or metadata.",
+    "section_id": "A01",
+    "section_title": "Broken Access Control",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A01-P02",
+    "title": "Except for public resources, deny by default.",
+    "text": "Except for public resources, deny by default.",
+    "section_id": "A01",
+    "section_title": "Broken Access Control",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A01-P03",
+    "title": "Implement access control mechanisms once and reuse them throughout the application, including minimizing Cr...",
+    "text": "Implement access control mechanisms once and reuse them throughout the application, including minimizing Cross-Origin Resource Sharing (CORS) usage.",
+    "section_id": "A01",
+    "section_title": "Broken Access Control",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A01-P04",
+    "title": "Model access controls should enforce record ownership rather than allowing users to create, read, update, o...",
+    "text": "Model access controls should enforce record ownership rather than allowing users to create, read, update, or delete any record.",
+    "section_id": "A01",
+    "section_title": "Broken Access Control",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A01-P05",
+    "title": "Unique application business limit requirements should be enforced by domain models.",
+    "text": "Unique application business limit requirements should be enforced by domain models.",
+    "section_id": "A01",
+    "section_title": "Broken Access Control",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A01-P06",
+    "title": "Disable web server directory listing and ensure file metadata (e.g., .git) and backup files are not present...",
+    "text": "Disable web server directory listing and ensure file metadata (e.g., .git) and backup files are not present within web roots.",
+    "section_id": "A01",
+    "section_title": "Broken Access Control",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A01-P07",
+    "title": "Log access control failures, alert admins when appropriate (e.g., repeated failures).",
+    "text": "Log access control failures, alert admins when appropriate (e.g., repeated failures).",
+    "section_id": "A01",
+    "section_title": "Broken Access Control",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A01-P08",
+    "title": "Implement rate limits on API and controller access to minimize the harm from automated attack tooling.",
+    "text": "Implement rate limits on API and controller access to minimize the harm from automated attack tooling.",
+    "section_id": "A01",
+    "section_title": "Broken Access Control",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A01-P09",
+    "title": "Stateful session identifiers should be invalidated on the server after logout. Stateless JWT tokens should...",
+    "text": "Stateful session identifiers should be invalidated on the server after logout. Stateless JWT tokens should be short-lived to minimize the window of opportunity for an attacker. For longer-lived JWTs, consider using refresh tokens and following OAuth standards to revoke access.",
+    "section_id": "A01",
+    "section_title": "Broken Access Control",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A01-P10",
+    "title": "Use well-established toolkits or patterns that provide simple, declarative access controls.",
+    "text": "Use well-established toolkits or patterns that provide simple, declarative access controls.",
+    "section_id": "A01",
+    "section_title": "Broken Access Control",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A01-P11",
+    "title": "Developers and QA staff should include functional access control in their unit and integration tests.",
+    "text": "Developers and QA staff should include functional access control in their unit and integration tests.",
+    "section_id": "A01",
+    "section_title": "Broken Access Control",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A02-P01",
+    "title": "Secure installation processes should be implemented, including: A repeatable hardening process enabling the...",
+    "text": "Secure installation processes should be implemented, including: A repeatable hardening process enabling the fast and easy deployment of another environment that is appropriately locked down. Development, QA, and production environments should all be configured identically, with different credentials used in each environment. This process should be automated to minimize the effort required to set up a new secure environment.",
+    "section_id": "A02",
+    "section_title": "Security Misconfiguration",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A02-P02",
+    "title": "Secure installation processes should be implemented, including: A minimal platform without any unnecessary...",
+    "text": "Secure installation processes should be implemented, including: A minimal platform without any unnecessary features, components, documentation, or samples. Remove or do not install unused features and frameworks.",
+    "section_id": "A02",
+    "section_title": "Security Misconfiguration",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A02-P03",
+    "title": "Secure installation processes should be implemented, including: A task to review and update the configurati...",
+    "text": "Secure installation processes should be implemented, including: A task to review and update the configurations appropriate to all security notes, updates, and patches as part of the patch management process (see A03 Software Supply Chain Failures). Review cloud storage permissions (e.g., S3 bucket permissions).",
+    "section_id": "A02",
+    "section_title": "Security Misconfiguration",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A02-P04",
+    "title": "Secure installation processes should be implemented, including: A segmented application architecture provid...",
+    "text": "Secure installation processes should be implemented, including: A segmented application architecture provides effective and secure separation between components or tenants, with segmentation, containerization, or cloud security groups (ACLs).",
+    "section_id": "A02",
+    "section_title": "Security Misconfiguration",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A02-P05",
+    "title": "Secure installation processes should be implemented, including: Sending security directives to clients, e.g...",
+    "text": "Secure installation processes should be implemented, including: Sending security directives to clients, e.g., Security Headers.",
+    "section_id": "A02",
+    "section_title": "Security Misconfiguration",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A02-P06",
+    "title": "Secure installation processes should be implemented, including: An automated process to verify the effectiv...",
+    "text": "Secure installation processes should be implemented, including: An automated process to verify the effectiveness of the configurations and settings in all environments.",
+    "section_id": "A02",
+    "section_title": "Security Misconfiguration",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A02-P07",
+    "title": "Secure installation processes should be implemented, including: Proactively add a central configuration to...",
+    "text": "Secure installation processes should be implemented, including: Proactively add a central configuration to intercept excessive error messages as a backup.",
+    "section_id": "A02",
+    "section_title": "Security Misconfiguration",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A02-P08",
+    "title": "Secure installation processes should be implemented, including: If these verifications are not automated, t...",
+    "text": "Secure installation processes should be implemented, including: If these verifications are not automated, they should be manually verified annually at a minimum.",
+    "section_id": "A02",
+    "section_title": "Security Misconfiguration",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A02-P09",
+    "title": "Secure installation processes should be implemented, including: Use identity federation, short-lived creden...",
+    "text": "Secure installation processes should be implemented, including: Use identity federation, short-lived credentials, or role-based access mechanisms provided by the underlying platform instead of embedding static keys or secrets in code, configuration files, or pipelines.",
+    "section_id": "A02",
+    "section_title": "Security Misconfiguration",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A03-P01",
+    "title": "There should be a patch management process in place to: Centrally generate and manage the Software Bill of...",
+    "text": "There should be a patch management process in place to: Centrally generate and manage the Software Bill of Materials (SBOM) of your entire software.",
+    "section_id": "A03",
+    "section_title": "Software Supply Chain Failures",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A03-P02",
+    "title": "There should be a patch management process in place to: Track not just your direct dependencies, but their...",
+    "text": "There should be a patch management process in place to: Track not just your direct dependencies, but their (transitive) dependencies, and so on.",
+    "section_id": "A03",
+    "section_title": "Software Supply Chain Failures",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A03-P03",
+    "title": "There should be a patch management process in place to: Reduce attack surface by removing unused dependenci...",
+    "text": "There should be a patch management process in place to: Reduce attack surface by removing unused dependencies, unnecessary features, components, files, and documentation.",
+    "section_id": "A03",
+    "section_title": "Software Supply Chain Failures",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A03-P04",
+    "title": "There should be a patch management process in place to: Continuously inventory the versions of both client-...",
+    "text": "There should be a patch management process in place to: Continuously inventory the versions of both client-side and server-side components (e.g., frameworks, libraries) and their dependencies using tools like OWASP Dependency Track, OWASP Dependency Check, retire.js, etc.",
+    "section_id": "A03",
+    "section_title": "Software Supply Chain Failures",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A03-P05",
+    "title": "There should be a patch management process in place to: Continuously monitor sources like Common Vulnerabil...",
+    "text": "There should be a patch management process in place to: Continuously monitor sources like Common Vulnerability and Exposures (CVE), National Vulnerability Database (NVD), and Open Source Vulnerabilities (OSV) for vulnerabilities in the components you use. Use software composition analysis, software supply chain, or security-focused SBOM tools to automate the process. Subscribe to alerts for security vulnerabilities related to components you use.",
+    "section_id": "A03",
+    "section_title": "Software Supply Chain Failures",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A03-P06",
+    "title": "There should be a patch management process in place to: Only obtain components from official (trusted) sour...",
+    "text": "There should be a patch management process in place to: Only obtain components from official (trusted) sources over secure links. Prefer signed packages to reduce the chance of including a modified, malicious component (see A08:2025-Software and Data Integrity Failures).",
+    "section_id": "A03",
+    "section_title": "Software Supply Chain Failures",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A03-P07",
+    "title": "There should be a patch management process in place to: Deliberately choose which version of a dependency y...",
+    "text": "There should be a patch management process in place to: Deliberately choose which version of a dependency you use and upgrade only when there is need.",
+    "section_id": "A03",
+    "section_title": "Software Supply Chain Failures",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A03-P08",
+    "title": "There should be a patch management process in place to: Monitor for libraries and components that are unmai...",
+    "text": "There should be a patch management process in place to: Monitor for libraries and components that are unmaintained or do not create security patches for older versions. If patching is not possible, consider migrating to an alternative. If that is not possible, consider deploying a virtual patch to monitor, detect, or protect against the discovered issue.",
+    "section_id": "A03",
+    "section_title": "Software Supply Chain Failures",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A03-P09",
+    "title": "There should be a patch management process in place to: Update your CI/CD, IDE, and any other developer too...",
+    "text": "There should be a patch management process in place to: Update your CI/CD, IDE, and any other developer tooling regularly",
+    "section_id": "A03",
+    "section_title": "Software Supply Chain Failures",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A03-P10",
+    "title": "There should be a patch management process in place to: Avoid deploying updates to all systems simultaneous...",
+    "text": "There should be a patch management process in place to: Avoid deploying updates to all systems simultaneously. Use staged rollouts or canary deployments to limit exposure in case a trusted vendor is compromised.",
+    "section_id": "A03",
+    "section_title": "Software Supply Chain Failures",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A03-P11",
+    "title": "There should be a change management process or tracking system in place to track changes to: CI/CD settings...",
+    "text": "There should be a change management process or tracking system in place to track changes to: CI/CD settings (all build tools and pipelines); Code repositories; Sandbox areas; Developer IDEs; SBOM tooling, and created artifacts; Logging systems and logs; Third party integrations, such as SaaS; Artifact repositories; Container registries",
+    "section_id": "A03",
+    "section_title": "Software Supply Chain Failures",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A03-P12",
+    "title": "Harden the following systems, which includes enabling MFA and locking down IAM: Your code repository (which...",
+    "text": "Harden the following systems, which includes enabling MFA and locking down IAM: Your code repository (which includes not checking in secrets, protecting branches, backups)",
+    "section_id": "A03",
+    "section_title": "Software Supply Chain Failures",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A03-P13",
+    "title": "Harden the following systems, which includes enabling MFA and locking down IAM: Developer workstations (reg...",
+    "text": "Harden the following systems, which includes enabling MFA and locking down IAM: Developer workstations (regular patching, MFA, monitoring, and more)",
+    "section_id": "A03",
+    "section_title": "Software Supply Chain Failures",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A03-P14",
+    "title": "Harden the following systems, which includes enabling MFA and locking down IAM: Your build server & CI/CD (...",
+    "text": "Harden the following systems, which includes enabling MFA and locking down IAM: Your build server & CI/CD (separation of duties, access control, signed builds, environment-scoped secrets, tamper-evident logs, more)",
+    "section_id": "A03",
+    "section_title": "Software Supply Chain Failures",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A03-P15",
+    "title": "Harden the following systems, which includes enabling MFA and locking down IAM: Your artifacts (ensure inte...",
+    "text": "Harden the following systems, which includes enabling MFA and locking down IAM: Your artifacts (ensure integrity via provenance, signing, and time stamping, promote artifacts rather than rebuilding for each environment, ensure builds are immutable)",
+    "section_id": "A03",
+    "section_title": "Software Supply Chain Failures",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A03-P16",
+    "title": "Harden the following systems, which includes enabling MFA and locking down IAM: Infrastructure as code (man...",
+    "text": "Harden the following systems, which includes enabling MFA and locking down IAM: Infrastructure as code (managed like all code, including use of PRs and version control)",
+    "section_id": "A03",
+    "section_title": "Software Supply Chain Failures",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A03-P17",
+    "title": "Every organization must ensure an ongoing plan for monitoring, triaging, and applying updates or configurat...",
+    "text": "Every organization must ensure an ongoing plan for monitoring, triaging, and applying updates or configuration changes for the lifetime of the application or portfolio.",
+    "section_id": "A03",
+    "section_title": "Software Supply Chain Failures",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A04-P01",
+    "title": "Do the following, at a minimum, and consult the references: Classify and label data processed, stored, or t...",
+    "text": "Do the following, at a minimum, and consult the references: Classify and label data processed, stored, or transmitted by an application. Identify which data is sensitive according to privacy laws, regulatory requirements, or business needs.",
+    "section_id": "A04",
+    "section_title": "Cryptographic Failures",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A04-P02",
+    "title": "Do the following, at a minimum, and consult the references: Store your most sensitive keys in a hardware or...",
+    "text": "Do the following, at a minimum, and consult the references: Store your most sensitive keys in a hardware or cloud-based HSM.",
+    "section_id": "A04",
+    "section_title": "Cryptographic Failures",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A04-P03",
+    "title": "Do the following, at a minimum, and consult the references: Use well-trusted implementations of cryptograph...",
+    "text": "Do the following, at a minimum, and consult the references: Use well-trusted implementations of cryptographic algorithms whenever possible.",
+    "section_id": "A04",
+    "section_title": "Cryptographic Failures",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A04-P04",
+    "title": "Do the following, at a minimum, and consult the references: Don't store sensitive data unnecessarily. Disca...",
+    "text": "Do the following, at a minimum, and consult the references: Don't store sensitive data unnecessarily. Discard it as soon as possible or use PCI DSS compliant tokenization or even truncation. Data that is not retained cannot be stolen.",
+    "section_id": "A04",
+    "section_title": "Cryptographic Failures",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A04-P05",
+    "title": "Do the following, at a minimum, and consult the references: Make sure to encrypt all sensitive data at rest.",
+    "text": "Do the following, at a minimum, and consult the references: Make sure to encrypt all sensitive data at rest.",
+    "section_id": "A04",
+    "section_title": "Cryptographic Failures",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A04-P06",
+    "title": "Do the following, at a minimum, and consult the references: Ensure up-to-date and strong standard algorithm...",
+    "text": "Do the following, at a minimum, and consult the references: Ensure up-to-date and strong standard algorithms, protocols, and keys are in place; use proper key management.",
+    "section_id": "A04",
+    "section_title": "Cryptographic Failures",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A04-P07",
+    "title": "Do the following, at a minimum, and consult the references: Encrypt all data in transit with protocols >= T...",
+    "text": "Do the following, at a minimum, and consult the references: Encrypt all data in transit with protocols >= TLS 1.2 only, with forward secrecy (FS) ciphers, drop support for cipher block chaining (CBC) ciphers, support quantum key change algorithms. For HTTPS enforce encryption using HTTP Strict Transport Security (HSTS). Check everything with a tool.",
+    "section_id": "A04",
+    "section_title": "Cryptographic Failures",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A04-P08",
+    "title": "Do the following, at a minimum, and consult the references: Disable caching for responses that contain sens...",
+    "text": "Do the following, at a minimum, and consult the references: Disable caching for responses that contain sensitive data. This includes caching in your CDN, web server, and any application caching (eg: Redis).",
+    "section_id": "A04",
+    "section_title": "Cryptographic Failures",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A04-P09",
+    "title": "Do the following, at a minimum, and consult the references: Apply required security controls as per the dat...",
+    "text": "Do the following, at a minimum, and consult the references: Apply required security controls as per the data classification.",
+    "section_id": "A04",
+    "section_title": "Cryptographic Failures",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A04-P10",
+    "title": "Do the following, at a minimum, and consult the references: Do not use unencrypted protocols such as FTP, a...",
+    "text": "Do the following, at a minimum, and consult the references: Do not use unencrypted protocols such as FTP, and STARTTLS. Avoid using SMTP for transmitting confidential data.",
+    "section_id": "A04",
+    "section_title": "Cryptographic Failures",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A04-P11",
+    "title": "Do the following, at a minimum, and consult the references: Store passwords using strong adaptive and salte...",
+    "text": "Do the following, at a minimum, and consult the references: Store passwords using strong adaptive and salted hashing functions with a work factor (delay factor), such as Argon2, yescrypt, scrypt or PBKDF2-HMAC-SHA-512. For legacy systems using bcrypt, get more advice at OWASP Cheat Sheet: Password Storage",
+    "section_id": "A04",
+    "section_title": "Cryptographic Failures",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A04-P12",
+    "title": "Do the following, at a minimum, and consult the references: Initialization vectors must be chosen appropria...",
+    "text": "Do the following, at a minimum, and consult the references: Initialization vectors must be chosen appropriate for the mode of operation. This could mean using a CSPRNG (cryptographically secure pseudo random number generator). For modes that require a nonce, the initialization vector (IV) does not need a CSPRNG. In all cases, the IV should never be used twice for a fixed key.",
+    "section_id": "A04",
+    "section_title": "Cryptographic Failures",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A04-P13",
+    "title": "Do the following, at a minimum, and consult the references: Always use authenticated encryption instead of...",
+    "text": "Do the following, at a minimum, and consult the references: Always use authenticated encryption instead of just encryption.",
+    "section_id": "A04",
+    "section_title": "Cryptographic Failures",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A04-P14",
+    "title": "Do the following, at a minimum, and consult the references: Keys should be generated cryptographically rand...",
+    "text": "Do the following, at a minimum, and consult the references: Keys should be generated cryptographically randomly and stored in memory as byte arrays. If a password is used, then it must be converted to a key via an appropriate password base key derivation function.",
+    "section_id": "A04",
+    "section_title": "Cryptographic Failures",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A04-P15",
+    "title": "Do the following, at a minimum, and consult the references: Ensure that cryptographic randomness is used wh...",
+    "text": "Do the following, at a minimum, and consult the references: Ensure that cryptographic randomness is used where appropriate and that it has not been seeded in a predictable way or with low entropy. Most modern APIs do not require the developer to seed the CSPRNG to be secure.",
+    "section_id": "A04",
+    "section_title": "Cryptographic Failures",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A04-P16",
+    "title": "Do the following, at a minimum, and consult the references: Avoid deprecated cryptographic functions, block...",
+    "text": "Do the following, at a minimum, and consult the references: Avoid deprecated cryptographic functions, block building methods and padding schemes, such as MD5, SHA1, Cipher Block Chaining Mode (CBC), PKCS number 1 v1.5.",
+    "section_id": "A04",
+    "section_title": "Cryptographic Failures",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A04-P17",
+    "title": "Do the following, at a minimum, and consult the references: Ensure settings and configurations meet securit...",
+    "text": "Do the following, at a minimum, and consult the references: Ensure settings and configurations meet security requirements by having them reviewed by security specialists, tools designed for this purpose, or both.",
+    "section_id": "A04",
+    "section_title": "Cryptographic Failures",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A04-P18",
+    "title": "Do the following, at a minimum, and consult the references: You need to prepare now for post quantum crypto...",
+    "text": "Do the following, at a minimum, and consult the references: You need to prepare now for post quantum cryptography (PQC), see reference (ENISA) so that high risk systems are safe no later than the end of 2030.",
+    "section_id": "A04",
+    "section_title": "Cryptographic Failures",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A05-P01",
+    "title": "The best means to prevent injection requires keeping data separate from commands and queries: The preferred...",
+    "text": "The best means to prevent injection requires keeping data separate from commands and queries: The preferred option is to use a safe API, which avoids using the interpreter entirely, provides a parameterized interface, or migrates to Object Relational Mapping Tools (ORMs). Note: Even when parameterized, stored procedures can still introduce SQL injection if PL/SQL or T-SQL concatenates queries and data or executes hostile data with EXECUTE IMMEDIATE or exec().",
+    "section_id": "A05",
+    "section_title": "Injection",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A05-P02",
+    "title": "When it is not possible to separate the data from commands, you can reduce threats using the following tech...",
+    "text": "When it is not possible to separate the data from commands, you can reduce threats using the following techniques.",
+    "section_id": "A05",
+    "section_title": "Injection",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A05-P03",
+    "title": "Use positive server-side input validation. This is not a complete defense as many applications require spec...",
+    "text": "Use positive server-side input validation. This is not a complete defense as many applications require special characters, such as text areas or APIs for mobile applications.",
+    "section_id": "A05",
+    "section_title": "Injection",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A05-P04",
+    "title": "For any residual dynamic queries, escape special characters using the specific escape syntax for that inter...",
+    "text": "For any residual dynamic queries, escape special characters using the specific escape syntax for that interpreter. Note: SQL structures such as table names, column names, and so on cannot be escaped, and thus user-supplied structure names are dangerous. This is a common issue in report-writing software.",
+    "section_id": "A05",
+    "section_title": "Injection",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A05-P05",
+    "title": "Warning these techniques involve parsing and escaping complex strings, making them error-prone and not robu...",
+    "text": "Warning these techniques involve parsing and escaping complex strings, making them error-prone and not robust in the face of minor changes to the underlying system.",
+    "section_id": "A05",
+    "section_title": "Injection",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A06-P01",
+    "title": "Establish and use a secure development lifecycle with AppSec professionals to help evaluate and design secu...",
+    "text": "Establish and use a secure development lifecycle with AppSec professionals to help evaluate and design security and privacy-related controls",
+    "section_id": "A06",
+    "section_title": "Insecure Design",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A06-P02",
+    "title": "Establish and use a library of secure design patterns or paved-road components",
+    "text": "Establish and use a library of secure design patterns or paved-road components",
+    "section_id": "A06",
+    "section_title": "Insecure Design",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A06-P03",
+    "title": "Use threat modeling for critical parts of the application such as authentication, access control, business...",
+    "text": "Use threat modeling for critical parts of the application such as authentication, access control, business logic, and key flows",
+    "section_id": "A06",
+    "section_title": "Insecure Design",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A06-P04",
+    "title": "Use threat modeling as an educational tool to generate a security mindset",
+    "text": "Use threat modeling as an educational tool to generate a security mindset",
+    "section_id": "A06",
+    "section_title": "Insecure Design",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A06-P05",
+    "title": "Integrate security language and controls into user stories",
+    "text": "Integrate security language and controls into user stories",
+    "section_id": "A06",
+    "section_title": "Insecure Design",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A06-P06",
+    "title": "Integrate plausibility checks at each tier of your application (from frontend to backend)",
+    "text": "Integrate plausibility checks at each tier of your application (from frontend to backend)",
+    "section_id": "A06",
+    "section_title": "Insecure Design",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A06-P07",
+    "title": "Write unit and integration tests to validate that all critical flows are resistant to the threat model. Com...",
+    "text": "Write unit and integration tests to validate that all critical flows are resistant to the threat model. Compile use-cases and misuse-cases for each tier of your application.",
+    "section_id": "A06",
+    "section_title": "Insecure Design",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A06-P08",
+    "title": "Segregate tier layers on the system and network layers, depending on the exposure and protection needs",
+    "text": "Segregate tier layers on the system and network layers, depending on the exposure and protection needs",
+    "section_id": "A06",
+    "section_title": "Insecure Design",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A06-P09",
+    "title": "Segregate tenants robustly by design throughout all tiers",
+    "text": "Segregate tenants robustly by design throughout all tiers",
+    "section_id": "A06",
+    "section_title": "Insecure Design",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A07-P01",
+    "title": "Where possible, implement and enforce use of multi-factor authentication to prevent automated credential st...",
+    "text": "Where possible, implement and enforce use of multi-factor authentication to prevent automated credential stuffing, brute force, and stolen credential reuse attacks.",
+    "section_id": "A07",
+    "section_title": "Authentication Failures",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A07-P02",
+    "title": "Where possible, encourage and enable the use of password managers, to help users make better choices.",
+    "text": "Where possible, encourage and enable the use of password managers, to help users make better choices.",
+    "section_id": "A07",
+    "section_title": "Authentication Failures",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A07-P03",
+    "title": "Do not ship or deploy with any default credentials, particularly for admin users.",
+    "text": "Do not ship or deploy with any default credentials, particularly for admin users.",
+    "section_id": "A07",
+    "section_title": "Authentication Failures",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A07-P04",
+    "title": "Implement weak password checks, such as testing new or changed passwords against the top 10,000 worst passw...",
+    "text": "Implement weak password checks, such as testing new or changed passwords against the top 10,000 worst passwords list.",
+    "section_id": "A07",
+    "section_title": "Authentication Failures",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A07-P05",
+    "title": "During new account creation and password changes validate against lists of known breached credentials (eg:...",
+    "text": "During new account creation and password changes validate against lists of known breached credentials (eg: using haveibeenpwned.com).",
+    "section_id": "A07",
+    "section_title": "Authentication Failures",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A07-P06",
+    "title": "Align password length, complexity, and rotation policies with National Institute of Standards and Technolog...",
+    "text": "Align password length, complexity, and rotation policies with National Institute of Standards and Technology (NIST) 800-63b's guidelines in section 5.1.1 for Memorized Secrets or other modern, evidence-based password policies.",
+    "section_id": "A07",
+    "section_title": "Authentication Failures",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A07-P07",
+    "title": "Do not force human beings to rotate passwords unless you suspect breach. If you suspect breach, force passw...",
+    "text": "Do not force human beings to rotate passwords unless you suspect breach. If you suspect breach, force password resets immediately.",
+    "section_id": "A07",
+    "section_title": "Authentication Failures",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A07-P08",
+    "title": "Ensure registration, credential recovery, and API pathways are hardened against account enumeration attacks...",
+    "text": "Ensure registration, credential recovery, and API pathways are hardened against account enumeration attacks by using the same messages for all outcomes (“Invalid username or password.”).",
+    "section_id": "A07",
+    "section_title": "Authentication Failures",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A07-P09",
+    "title": "Limit or increasingly delay failed login attempts but be careful not to create a denial of service scenario...",
+    "text": "Limit or increasingly delay failed login attempts but be careful not to create a denial of service scenario. Log all failures and alert administrators when credential stuffing, brute force, or other attacks are detected or suspected.",
+    "section_id": "A07",
+    "section_title": "Authentication Failures",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A07-P10",
+    "title": "Use a server-side, secure, built-in session manager that generates a new random session ID with high entrop...",
+    "text": "Use a server-side, secure, built-in session manager that generates a new random session ID with high entropy after login. Session identifiers should not be in the URL, be securely stored in a secure cookie, and invalidated after logout, idle, and absolute timeouts.",
+    "section_id": "A07",
+    "section_title": "Authentication Failures",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A07-P11",
+    "title": "Ideally, use a premade, well-trusted system to handle authentication, identity, and session management. Tra...",
+    "text": "Ideally, use a premade, well-trusted system to handle authentication, identity, and session management. Transfer this risk whenever possible by buying and utilizing a hardened and well tested system.",
+    "section_id": "A07",
+    "section_title": "Authentication Failures",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A07-P12",
+    "title": "Verify the intended use of provided credentials, e.g. for JWTs validate aud, iss claims and scopes",
+    "text": "Verify the intended use of provided credentials, e.g. for JWTs validate aud, iss claims and scopes",
+    "section_id": "A07",
+    "section_title": "Authentication Failures",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A08-P01",
+    "title": "Use digital signatures or similar mechanisms to verify the software or data is from the expected source and...",
+    "text": "Use digital signatures or similar mechanisms to verify the software or data is from the expected source and has not been altered.",
+    "section_id": "A08",
+    "section_title": "Software or Data Integrity Failures",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A08-P02",
+    "title": "Ensure libraries and dependencies, such as npm or Maven, are only consuming trusted repositories. If you ha...",
+    "text": "Ensure libraries and dependencies, such as npm or Maven, are only consuming trusted repositories. If you have a higher risk profile, consider hosting an internal known-good repository that's vetted.",
+    "section_id": "A08",
+    "section_title": "Software or Data Integrity Failures",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A08-P03",
+    "title": "Ensure that there is a review process for code and configuration changes to minimize the chance that malici...",
+    "text": "Ensure that there is a review process for code and configuration changes to minimize the chance that malicious code or configuration could be introduced into your software pipeline.",
+    "section_id": "A08",
+    "section_title": "Software or Data Integrity Failures",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A08-P04",
+    "title": "Ensure that your CI/CD pipeline has proper segregation, configuration, and access control to ensure the int...",
+    "text": "Ensure that your CI/CD pipeline has proper segregation, configuration, and access control to ensure the integrity of the code flowing through the build and deploy processes.",
+    "section_id": "A08",
+    "section_title": "Software or Data Integrity Failures",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A08-P05",
+    "title": "Ensure that unsigned or unencrypted serialized data is not received from untrusted clients and subsequently...",
+    "text": "Ensure that unsigned or unencrypted serialized data is not received from untrusted clients and subsequently used without some form of integrity check or digital signature to detect tampering or replay of the serialized data.",
+    "section_id": "A08",
+    "section_title": "Software or Data Integrity Failures",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A09-P01",
+    "title": "Developers should implement some or all the following controls, depending on the risk of the application: E...",
+    "text": "Developers should implement some or all the following controls, depending on the risk of the application: Ensure all login, access control, and server-side input validation failures can be logged with sufficient user context to identify suspicious or malicious accounts and held for enough time to allow delayed forensic analysis.",
+    "section_id": "A09",
+    "section_title": "Security Logging & Alerting Failures",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A09-P02",
+    "title": "Developers should implement some or all the following controls, depending on the risk of the application: E...",
+    "text": "Developers should implement some or all the following controls, depending on the risk of the application: Ensure that every part of your app that contains a security control is logged, whether it succeeds or fails.",
+    "section_id": "A09",
+    "section_title": "Security Logging & Alerting Failures",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A09-P03",
+    "title": "Developers should implement some or all the following controls, depending on the risk of the application: E...",
+    "text": "Developers should implement some or all the following controls, depending on the risk of the application: Ensure that logs are generated in a format that log management solutions can easily consume.",
+    "section_id": "A09",
+    "section_title": "Security Logging & Alerting Failures",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A09-P04",
+    "title": "Developers should implement some or all the following controls, depending on the risk of the application: E...",
+    "text": "Developers should implement some or all the following controls, depending on the risk of the application: Ensure log data is encoded correctly to prevent injections or attacks on the logging or monitoring systems.",
+    "section_id": "A09",
+    "section_title": "Security Logging & Alerting Failures",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A09-P05",
+    "title": "Developers should implement some or all the following controls, depending on the risk of the application: E...",
+    "text": "Developers should implement some or all the following controls, depending on the risk of the application: Ensure all transactions have an audit trail with integrity controls to prevent tampering or deletion, such as append-only database tables or similar.",
+    "section_id": "A09",
+    "section_title": "Security Logging & Alerting Failures",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A09-P06",
+    "title": "Developers should implement some or all the following controls, depending on the risk of the application: E...",
+    "text": "Developers should implement some or all the following controls, depending on the risk of the application: Ensure all transactions that throw an error are rolled back and started over. Always fail closed.",
+    "section_id": "A09",
+    "section_title": "Security Logging & Alerting Failures",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A09-P07",
+    "title": "Developers should implement some or all the following controls, depending on the risk of the application: I...",
+    "text": "Developers should implement some or all the following controls, depending on the risk of the application: If your application or its users behave suspiciously, issue an alert. Create guidance for your developers on this topic so they can code against this or buy a system for this.",
+    "section_id": "A09",
+    "section_title": "Security Logging & Alerting Failures",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A09-P08",
+    "title": "Developers should implement some or all the following controls, depending on the risk of the application: D...",
+    "text": "Developers should implement some or all the following controls, depending on the risk of the application: DevSecOps and security teams should establish effective monitoring and alerting use cases including playbooks such that suspicious activities are detected and responded to quickly by the Security Operations Center (SOC) team.",
+    "section_id": "A09",
+    "section_title": "Security Logging & Alerting Failures",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A09-P09",
+    "title": "Developers should implement some or all the following controls, depending on the risk of the application: A...",
+    "text": "Developers should implement some or all the following controls, depending on the risk of the application: Add ‘honeytokens’ as traps for attackers into your application e.g. into the database, data, as real and/or technical user identity. As they are not used in normal business, any access generates logging data that can be alerted with nearly no false positives.",
+    "section_id": "A09",
+    "section_title": "Security Logging & Alerting Failures",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A09-P10",
+    "title": "Developers should implement some or all the following controls, depending on the risk of the application: B...",
+    "text": "Developers should implement some or all the following controls, depending on the risk of the application: Behavior analysis and AI support could be optionally an additional technique to support low rates of false positives for alerts.",
+    "section_id": "A09",
+    "section_title": "Security Logging & Alerting Failures",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A09-P11",
+    "title": "Developers should implement some or all the following controls, depending on the risk of the application: E...",
+    "text": "Developers should implement some or all the following controls, depending on the risk of the application: Establish or adopt an incident response and recovery plan, such as National Institute of Standards and Technology (NIST) 800-61r2 or later. Teach your software developers what application attacks and incidents look like, so they can report them.",
+    "section_id": "A09",
+    "section_title": "Security Logging & Alerting Failures",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A09-P12",
+    "title": "There are commercial and open-source application protection products such as the OWASP ModSecurity Core Rul...",
+    "text": "There are commercial and open-source application protection products such as the OWASP ModSecurity Core Rule Set, and open-source log correlation software, such as the Elasticsearch, Logstash, Kibana (ELK) stack, that feature custom dashboards and alerting that may help you combat these issues. There are also commercial observability tools that can help you respond to or block attacks in close to real-time.",
+    "section_id": "A09",
+    "section_title": "Security Logging & Alerting Failures",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A10-P01",
+    "title": "In order to handle an exceptional condition properly we must plan for such situations (expect the worst). W...",
+    "text": "In order to handle an exceptional condition properly we must plan for such situations (expect the worst). We must ‘catch’ every possible system error directly at the place where they occur and then handle it (which means do something meaningful to solve the problem and ensure we recover from the issue). As part of the handling, we should include throwing an error (to inform the user in an understandable way), logging of the event, as well as issuing an alert if we feel that is justified. We should also have a global exception handler in place in case there is ever something we have missed. Ideally, we would also have monitoring and/or observability tooling or functionality that watches for repeated errors or patterns that indicate an on-going attack, that could issue a response, defense, or blocking of some kind. This can help us block and respond to scripts and bots that focus on our error handling weaknesses.",
+    "section_id": "A10",
+    "section_title": "Mishandling of Exceptional Conditions",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A10-P02",
+    "title": "Catching and handling exceptional conditions ensures that the underlying infrastructure of our programs are...",
+    "text": "Catching and handling exceptional conditions ensures that the underlying infrastructure of our programs are not left to deal with unpredictable situations. If you are part way through a transaction of any kind, it is extremely important that you roll back every part of the transaction and start again (also known as failing closed). Attempting to recover a transaction part way through is often where we create unrecoverable mistakes.",
+    "section_id": "A10",
+    "section_title": "Mishandling of Exceptional Conditions",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A10-P03",
+    "title": "Whenever possible, add rate limiting, resource quotas, throttling, and other limits wherever possible, to p...",
+    "text": "Whenever possible, add rate limiting, resource quotas, throttling, and other limits wherever possible, to prevent exceptional conditions in the first place. Nothing in information technology should be limitless, as this leads to a lack of application resilience, denial of service, successful brute force attacks, and extraordinary cloud bills.",
+    "section_id": "A10",
+    "section_title": "Mishandling of Exceptional Conditions",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A10-P04",
+    "title": "Consider whether identical repeated errors, above a certain rate, should only be outputted as statistics sh...",
+    "text": "Consider whether identical repeated errors, above a certain rate, should only be outputted as statistics showing how often they have occurred and in what time frame. This information should be appended to the original message so as not to interfere with automated logging and monitoring, see A09:2025 Security Logging & Alerting Failures.",
+    "section_id": "A10",
+    "section_title": "Mishandling of Exceptional Conditions",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A10-P05",
+    "title": "On top of this, we would want to include strict input validation (with sanitization or escaping for potenti...",
+    "text": "On top of this, we would want to include strict input validation (with sanitization or escaping for potentially hazardous characters that we must accept), and centralized error handling, logging, monitoring, and alerting, and a global exception handler. One application should not multiple functions for handling exceptional conditions, it should be performed in one place, the same way each time. We should also create project security requirements for all the advice in this section, perform threat modelling and/or secure design review activities in the design phase of our projects, perform code review or static analysis, as well as execute stress, performance, and penetration testing of the final system.",
+    "section_id": "A10",
+    "section_title": "Mishandling of Exceptional Conditions",
+    "chapter": "OWASP Top 10:2025"
+  },
+  {
+    "standard": "owasp-top10-2025",
+    "req_id": "A10-P06",
+    "title": "If possible, your entire organization should handle exceptional conditions in the same way, as it makes it...",
+    "text": "If possible, your entire organization should handle exceptional conditions in the same way, as it makes it easier to review and audit code for errors in this important security control.",
+    "section_id": "A10",
+    "section_title": "Mishandling of Exceptional Conditions",
+    "chapter": "OWASP Top 10:2025"
+  }
+]

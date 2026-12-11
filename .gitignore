@@ -21,3 +21,6 @@ data/synth/**/*_detail.json
 
 # trained model weights (large, regenerate with: policylens train)
 models/
+
+# demo Space: model weights are uploaded to Hugging Face, not committed
+space/models/

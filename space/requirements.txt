@@ -1,0 +1,10 @@
+torch
+transformers>=5.0,<6
+sentence-transformers
+huggingface_hub
+pandas
+numpy
+pyyaml
+pdfplumber
+streamlit
+policylens @ git+https://github.com/noshin-nawar5/PolicyLens.git@main
